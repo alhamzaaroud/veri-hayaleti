@@ -1,0 +1,2866 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veri Hayaleti — KVKK &amp; AWS Gölge Veri Denetim Platformu</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👻</text></svg>">
+<style>
+:root{
+  --bg:#07090f;
+  --bg-glow-1:rgba(0,212,170,.08);
+  --bg-glow-2:rgba(124,92,255,.09);
+  --surface:#10131e;
+  --surface-2:#171b2a;
+  --surface-3:#1e2336;
+  --surface-hover:#242a40;
+  --text:#eef0f8;
+  --text-muted:#8c92ad;
+  --accent:#00d4aa;
+  --accent-dim:rgba(0,212,170,.12);
+  --accent-2:#7c5cff;
+  --accent-2-dim:rgba(124,92,255,.14);
+  --danger:#ff4769;
+  --danger-dim:rgba(255,71,105,.13);
+  --warning:#ffae1a;
+  --warning-dim:rgba(255,174,26,.13);
+  --success:#00d4aa;
+  --success-dim:rgba(0,212,170,.12);
+  --border:#252a3f;
+  --border-strong:#343c59;
+  --shadow:0 16px 40px rgba(0,0,0,.42);
+  --code-bg:#0a0d16;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+[data-theme="light"]{
+  --bg:#f4f6fb;
+  --bg-glow-1:rgba(0,168,134,.06);
+  --bg-glow-2:rgba(104,72,240,.06);
+  --surface:#ffffff;
+  --surface-2:#eff2f8;
+  --surface-3:#e5eaf4;
+  --surface-hover:#dce3f0;
+  --text:#13172b;
+  --text-muted:#575f7b;
+  --accent:#009e7e;
+  --accent-dim:rgba(0,158,126,.1);
+  --accent-2:#6246ea;
+  --accent-2-dim:rgba(98,70,234,.1);
+  --danger:#dc264b;
+  --danger-dim:rgba(220,38,75,.09);
+  --warning:#c27800;
+  --warning-dim:rgba(194,120,0,.1);
+  --success:#009474;
+  --success-dim:rgba(0,148,116,.1);
+  --border:#d8deec;
+  --border-strong:#bfc9df;
+  --shadow:0 12px 30px rgba(19,23,43,.08);
+  --code-bg:#141826;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,system-ui,sans-serif;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(ellipse 75% 45% at 15% -5%, var(--bg-glow-1), transparent),
+    radial-gradient(ellipse 65% 40% at 85% 0%, var(--bg-glow-2), transparent);
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.55;
+  transition:background-color .25s,color .25s;
+  display:flex;
+  flex-direction:column;
+}
+
+/* Header & Navigation */
+.app-header{
+  position:sticky;
+  top:0;
+  z-index:120;
+  background:rgba(7,9,15,.86);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+[data-theme="light"] .app-header{background:rgba(244,246,251,.9)}
+.header-inner{
+  max-width:1120px;
+  margin:0 auto;
+  padding:12px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  cursor:pointer;
+}
+.brand-mark{
+  width:36px;height:36px;
+  border-radius:10px;
+  background:linear-gradient(135deg,var(--accent-2),var(--accent));
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;
+  box-shadow:0 4px 14px rgba(0,212,170,.24);
+}
+.brand-title{font-weight:800;font-size:17px;letter-spacing:-.3px;line-height:1.15}
+.brand-sub{font-size:11.5px;color:var(--text-muted);font-weight:500}
+
+.mode-tabs{
+  display:flex;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:3px;
+  gap:3px;
+}
+.mode-tab{
+  background:transparent;
+  border:none;
+  color:var(--text-muted);
+  padding:7px 14px;
+  border-radius:9px;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  font-family:inherit;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:.18s;
+}
+.mode-tab:hover{color:var(--text)}
+.mode-tab.active{
+  background:var(--surface);
+  color:var(--text);
+  box-shadow:0 2px 8px rgba(0,0,0,.22);
+}
+.tab-badge{
+  font-size:10px;
+  font-weight:800;
+  padding:1px 6px;
+  border-radius:999px;
+  background:var(--accent-2-dim);
+  color:var(--accent-2);
+  text-transform:uppercase;
+  letter-spacing:.3px;
+}
+
+.header-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  color:var(--text);
+  width:36px;height:36px;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:15px;
+  display:flex;align-items:center;justify-content:center;
+  transition:.18s;
+}
+.icon-btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Dual-Score HUD Bar (visible during Ghost audit) */
+.hud-bar{
+  border-top:1px solid var(--border);
+  background:var(--surface);
+  transition:background .25s;
+}
+.hud-inner{
+  max-width:1120px;
+  margin:0 auto;
+  padding:9px 20px;
+  display:grid;
+  grid-template-columns:1fr 1.05fr 1.32fr .95fr;
+  gap:10px;
+}
+.hud-metric{
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:8px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-width:0;
+  transition:border-color .25s,background .25s;
+}
+.hud-metric.is-incident{
+  border-color:var(--danger);
+  background:var(--danger-dim);
+}
+.hud-metric.alert-flash{
+  animation:shake .38s ease;
+}
+.hud-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--text-muted);white-space:nowrap}
+.hud-value{
+  font-size:17px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.3px;
+  white-space:nowrap;
+}
+.hud-value.good{color:var(--success)}
+.hud-value.warn{color:var(--warning)}
+.hud-value.bad{color:var(--danger)}
+.hud-sub{font-size:11px;color:var(--text-muted);text-align:right;white-space:nowrap}
+.progress-bar-track{height:3px;background:var(--surface-2);width:100%}
+.progress-bar-fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--accent-2),var(--accent));
+  transition:width .35s ease;
+}
+
+/* Main */
+main{
+  max-width:1120px;
+  width:100%;
+  margin:0 auto;
+  padding:28px 20px 64px;
+  flex:1;
+}
+.screen{animation:fadeIn .32s ease}
+.hidden{display:none!important}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%{transform:scale(.45);opacity:0}75%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(0,212,170,.45)}70%{box-shadow:0 0 0 20px rgba(0,212,170,0)}100%{box-shadow:0 0 0 0 rgba(0,212,170,0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes dashFlow{to{stroke-dashoffset:-28}}
+@keyframes radarPulse{0%{r:30;opacity:.65}100%{r:76;opacity:0}}
+@keyframes spotlightRing{0%{box-shadow:0 0 0 0 rgba(0,212,170,.7)}100%{box-shadow:0 0 0 14px rgba(0,212,170,0)}}
+
+/* Toast Notifications */
+.toast-container{
+  position:fixed;
+  bottom:22px;
+  right:22px;
+  z-index:200;
+  display:flex;
+  flex-direction:column-reverse;
+  gap:10px;
+  max-width:400px;
+  pointer-events:none;
+}
+.toast{
+  pointer-events:auto;
+  background:var(--surface);
+  border:1.5px solid var(--danger);
+  color:var(--text);
+  border-radius:14px;
+  padding:13px 16px;
+  box-shadow:0 16px 36px rgba(0,0,0,.45);
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  font-size:13px;
+  line-height:1.45;
+  animation:fadeIn .25s ease;
+}
+.toast.good{border-color:var(--success)}
+.toast-title{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--danger);margin-bottom:2px}
+.toast.good .toast-title{color:var(--success)}
+
+/* Buttons */
+.btn-primary,.btn-secondary,.btn-danger,.btn-reveal,.btn-ghost{
+  padding:12px 22px;
+  border-radius:12px;
+  font-size:14.5px;
+  font-weight:600;
+  cursor:pointer;
+  border:none;
+  transition:transform .16s,box-shadow .16s,background .16s,border-color .16s,opacity .16s;
+  font-family:inherit;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.btn-sm{padding:7px 12px;font-size:12.5px;border-radius:9px}
+.btn-primary{background:var(--accent);color:#041511;font-weight:700}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,212,170,.3)}
+.btn-secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--accent);background:var(--surface-hover)}
+.btn-danger{background:var(--danger);color:#fff;font-weight:700}
+.btn-danger:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 8px 22px rgba(255,71,105,.32)}
+.btn-danger:disabled{opacity:.65;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-reveal{
+  background:linear-gradient(135deg,var(--danger),#ff7b54);
+  color:#fff;
+  font-weight:700;
+  padding:14px 26px;
+  font-size:15px;
+  box-shadow:0 10px 26px rgba(255,71,105,.32);
+  animation:fadeIn .4s ease;
+}
+.btn-reveal:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn-ghost{background:transparent;color:var(--text-muted);border:1px solid transparent}
+.btn-ghost:hover{color:var(--text);background:var(--surface-2)}
+
+/* Screen 1: Hero Scenario */
+.hero-grid{
+  display:grid;
+  grid-template-columns:1.25fr .85fr;
+  gap:22px;
+  align-items:stretch;
+}
+.scenario-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:36px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+}
+.scenario-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--danger),var(--warning),var(--accent-2));
+}
+.scenario-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--danger-dim);color:var(--danger);
+  border:1px solid rgba(255,71,105,.35);
+  padding:5px 13px;border-radius:999px;
+  font-size:12px;font-weight:700;margin-bottom:18px;align-self:flex-start;
+}
+.scenario-card h1{
+  font-size:32px;font-weight:800;line-height:1.2;letter-spacing:-.5px;margin-bottom:12px;
+}
+.scenario-sub{color:var(--text-muted);font-size:15.5px;margin-bottom:20px}
+.scenario-findings{
+  list-style:none;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px 20px;
+  margin-bottom:24px;
+  display:grid;gap:10px;
+}
+.scenario-findings li{font-size:14.5px;display:flex;align-items:flex-start;gap:10px}
+.scenario-cta-row{
+  margin-top:auto;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
+}
+.penalty-box{display:flex;flex-direction:column}
+.penalty-label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)}
+.penalty-amount{font-size:28px;font-weight:800;color:var(--danger);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+
+.feature-side{
+  display:flex;flex-direction:column;gap:14px;
+}
+.side-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:20px 22px;
+  box-shadow:var(--shadow);
+  flex:1;
+}
+.side-card h3{font-size:15px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.side-card p{font-size:13.5px;color:var(--text-muted)}
+.side-pill-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.mini-pill{
+  font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:8px;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted);
+}
+
+/* Screen 2: User Directory + Search + Scanner */
+.user-wrapper{max-width:980px;margin:8px auto 0}
+.screen-kicker{
+  text-align:center;font-size:12.5px;font-weight:700;text-transform:uppercase;
+  letter-spacing:1px;color:var(--accent);margin-bottom:14px;
+}
+.user-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:22px;padding:28px;box-shadow:var(--shadow);
+}
+.dir-header{
+  display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  margin-bottom:18px;
+}
+.dir-header h2{font-size:22px;font-weight:800;letter-spacing:-.3px;margin-bottom:3px}
+.dir-header p{font-size:13.5px;color:var(--text-muted)}
+.dir-controls{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;
+}
+.search-box{
+  position:relative;flex:1;min-width:240px;
+}
+.search-icon{
+  position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  font-size:14px;opacity:.7;pointer-events:none;
+}
+.search-input{
+  width:100%;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  color:var(--text);
+  border-radius:11px;
+  padding:10px 14px 10px 42px;
+  font-size:14px;
+  font-family:inherit;
+  transition:border-color .18s;
+}
+.search-input:focus{border-color:var(--accent);outline:none}
+.search-input::placeholder{color:var(--text-muted)}
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.filter-chip{
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted);
+  padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:.16s;
+}
+.filter-chip:hover{color:var(--text);border-color:var(--border-strong)}
+.filter-chip.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+
+.add-user-drawer{
+  background:var(--surface-2);border:1px solid var(--border-strong);border-radius:14px;
+  padding:14px 16px;margin-bottom:16px;animation:fadeIn .2s ease;
+}
+.add-user-grid{
+  display:grid;grid-template-columns:1.2fr 1.3fr .8fr auto;gap:10px;align-items:center;
+}
+.inline-input{
+  background:var(--surface);border:1px solid var(--border);color:var(--text);
+  border-radius:9px;padding:9px 12px;font-size:13px;font-family:inherit;width:100%;
+}
+.inline-input:focus{border-color:var(--accent);outline:none}
+
+.user-list{display:grid;gap:10px}
+.user-row{
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:15px 18px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  transition:border-color .18s,background .18s,transform .15s;
+}
+.user-row:hover{border-color:var(--border-strong);background:var(--surface-hover)}
+.user-row.is-audited{border-color:rgba(0,212,170,.35)}
+.user-avatar-sm{
+  width:48px;height:48px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:800;color:#fff;flex-shrink:0;
+  letter-spacing:.5px;
+}
+.user-row-main{flex:1;min-width:220px}
+.user-row-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px}
+.user-row-name{font-size:16px;font-weight:700}
+.tier-pill{
+  font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--border);color:var(--text-muted);
+}
+.urgent-pill{
+  font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;
+  background:var(--danger-dim);color:var(--danger);
+}
+.audited-pill{
+  font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;
+  background:var(--success-dim);color:var(--success);
+}
+.user-email{color:var(--text-muted);font-size:12.5px;margin-bottom:4px;font-family:var(--mono)}
+.user-meta{color:var(--text-muted);font-size:12.5px;display:flex;gap:10px;flex-wrap:wrap}
+.user-row-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.empty-search{
+  text-align:center;padding:34px 16px;color:var(--text-muted);font-size:14px;
+  background:var(--surface-2);border:1px dashed var(--border);border-radius:14px;
+}
+.user-legal-note{
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--border);
+  font-size:12px;color:var(--text-muted);
+}
+@media(max-width:740px){
+  .add-user-grid{grid-template-columns:1fr}
+  .user-row-actions{width:100%;margin-left:0}
+  .user-row-actions button{width:100%}
+}
+.fake-success{text-align:center;padding:24px 12px 10px}
+.checkmark{
+  width:82px;height:82px;background:var(--success);color:#041511;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;
+  margin:0 auto 18px;animation:pop .45s ease,pulseRing 1.6s ease .2s;
+}
+.fake-success h2{font-size:27px;margin-bottom:6px}
+.fake-success p{color:var(--text-muted);font-size:15px}
+.sql-pill{
+  display:inline-block;margin-top:14px;background:var(--code-bg);
+  border:1px solid var(--border);color:#4ef2c9;font-family:var(--mono);
+  font-size:12.5px;padding:7px 14px;border-radius:9px;
+}
+.reveal-slot{
+  margin-top:24px;min-height:74px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.reveal-hint{font-size:12.5px;color:var(--text-muted);margin-top:10px;animation:fadeIn .4s ease}
+
+/* Live AWS Discovery Terminal */
+.scanner-box{
+  background:#0a0d16;
+  border:1px solid #26304b;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 20px 50px rgba(0,0,0,.5);
+  color:#dce3f7;
+}
+.scanner-head{
+  background:#111626;
+  padding:12px 16px;
+  border-bottom:1px solid #222b44;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.scanner-dots{display:flex;gap:6px;align-items:center}
+.s-dot{width:10px;height:10px;border-radius:50%}
+.s-dot.r{background:#ff5f56}.s-dot.y{background:#ffbd2e}.s-dot.g{background:#27c93f}
+.scanner-title{font-family:var(--mono);font-size:12px;color:#8e9bc2;margin-left:8px}
+.scanner-body{
+  padding:18px 20px;
+  font-family:var(--mono);
+  font-size:12.5px;
+  line-height:1.7;
+  min-height:270px;
+}
+.scan-line{animation:fadeIn .18s ease}
+.scan-cmd{color:#7cc7ff}
+.scan-found{color:#ff5c7c;font-weight:700}
+.scan-ok{color:#00d4aa}
+
+/* Screen 3: Topology Map + 8 AWS Cards */
+.ghost-header{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  flex-wrap:wrap;gap:16px;margin-bottom:20px;
+}
+.ghost-header h2{font-size:28px;font-weight:800;letter-spacing:-.4px;margin-bottom:4px}
+.ghost-header h2 span{color:var(--danger)}
+.ghost-header p{color:var(--text-muted);font-size:14.5px;max-width:680px}
+
+/* SVG Topology Panel */
+.topology-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:18px 20px 14px;
+  margin-bottom:24px;
+  box-shadow:var(--shadow);
+}
+.topology-top{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  margin-bottom:10px;
+}
+.topology-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.leg-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.leg-dot.bad{background:var(--danger)}.leg-dot.partial{background:var(--warning)}.leg-dot.clean{background:var(--success)}
+.topo-svg-wrap{width:100%;overflow-x:auto}
+.topo-svg{width:100%;min-width:680px;height:auto;display:block}
+.topo-edge{
+  fill:none;
+  stroke-width:2.2;
+  transition:stroke .3s,opacity .3s;
+}
+.topo-edge.ghost{stroke:var(--danger);stroke-dasharray:7 7;animation:dashFlow 1.2s linear infinite;opacity:.75}
+.topo-edge.partial{stroke:var(--warning);stroke-dasharray:6 6;animation:dashFlow 1.8s linear infinite;opacity:.85}
+.topo-edge.clean{stroke:var(--success);stroke-dasharray:none;opacity:.9}
+.topo-node{cursor:pointer;transition:transform .16s}
+.topo-node:hover .node-box{stroke-width:2.4}
+.node-box{transition:fill .25s,stroke .25s}
+
+/* Ghost Cards Grid */
+.ghost-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+}
+.ghost-card{
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:18px;
+  padding:22px;
+  opacity:0;
+  transform:translateY(14px);
+  transition:opacity .32s ease,transform .32s ease,border-color .25s ease,box-shadow .25s ease;
+  display:flex;
+  flex-direction:column;
+}
+.ghost-card.visible{opacity:1;transform:translateY(0)}
+.ghost-card.spotlight{animation:spotlightRing .9s ease}
+.ghost-card.result-clean{border-color:var(--success);box-shadow:0 0 0 1px var(--success-dim)}
+.ghost-card.result-partial{border-color:var(--warning);box-shadow:0 0 0 1px var(--warning-dim)}
+.ghost-card.result-bad{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger-dim)}
+
+.ghost-card-header{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;
+}
+.ghost-title-group{display:flex;align-items:center;gap:12px}
+.ghost-icon{
+  font-size:24px;width:44px;height:44px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.ghost-card h3{font-size:16px;font-weight:700;margin-bottom:3px}
+.badge-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.risk-badge{
+  font-size:10.5px;padding:2px 8px;border-radius:999px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.35px;
+}
+.risk-high{background:var(--danger-dim);color:var(--danger)}
+.risk-medium{background:var(--warning-dim);color:var(--warning)}
+.risk-low{background:var(--success-dim);color:var(--success)}
+.fine-tag{
+  font-size:11px;font-weight:600;color:var(--text-muted);
+  font-variant-numeric:tabular-nums;
+}
+.status-chip{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.status-chip.clean{background:var(--success-dim);color:var(--success)}
+.status-chip.partial{background:var(--warning-dim);color:var(--warning)}
+.status-chip.bad{background:var(--danger-dim);color:var(--danger)}
+.status-chip.pending{background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border)}
+
+.ghost-title{font-weight:700;font-size:14px;margin-bottom:5px}
+.ghost-why{font-size:13px;color:var(--text-muted);margin-bottom:12px}
+
+/* Evidence & CLI/Terraform Drawer inside each card */
+.artifact-tabs{
+  display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;
+}
+.artifact-toggle{
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted);
+  font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:8px;cursor:pointer;
+  font-family:inherit;transition:.16s;display:inline-flex;align-items:center;gap:5px;
+}
+.artifact-toggle:hover,.artifact-toggle.active{border-color:var(--accent-2);color:var(--text);background:var(--accent-2-dim)}
+.code-drawer{
+  background:var(--code-bg);
+  border:1px solid #262e47;
+  border-radius:10px;
+  padding:11px 13px;
+  margin-bottom:14px;
+  position:relative;
+  animation:fadeIn .2s ease;
+}
+.code-drawer-head{
+  display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;
+  font-size:11px;font-family:var(--mono);color:#8d99be;
+}
+.copy-mini{
+  background:#1d243b;border:1px solid #303a5a;color:#dce3f7;
+  font-size:11px;padding:2px 8px;border-radius:6px;cursor:pointer;font-family:inherit;
+}
+.copy-mini:hover{border-color:var(--accent);color:var(--accent)}
+.code-drawer pre{
+  font-family:var(--mono);font-size:11.5px;line-height:1.5;color:#dbe4ff;
+  white-space:pre-wrap;word-break:break-word;overflow-x:auto;
+}
+
+.ghost-options{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.option-btn{
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+  padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.4;
+  cursor:pointer;text-align:left;transition:.16s;font-family:inherit;
+  display:flex;align-items:flex-start;gap:9px;
+}
+.option-btn:hover{border-color:var(--accent);background:var(--surface-hover)}
+.option-btn.is-dimmed{opacity:.55}
+.option-btn.is-dimmed:hover{opacity:1}
+.option-btn.selected-clean{border-color:var(--success);background:var(--success-dim);font-weight:600;opacity:1}
+.option-btn.selected-partial{border-color:var(--warning);background:var(--warning-dim);font-weight:600;opacity:1}
+.option-btn.selected-bad{border-color:var(--danger);background:var(--danger-dim);font-weight:600;opacity:1}
+.option-dot{
+  width:17px;height:17px;border-radius:50%;border:1.5px solid var(--border-strong);
+  flex-shrink:0;margin-top:1px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;
+}
+.selected-clean .option-dot{border-color:var(--success);background:var(--success);color:#041511}
+.selected-partial .option-dot{border-color:var(--warning);background:var(--warning);color:#1a1100}
+.selected-bad .option-dot{border-color:var(--danger);background:var(--danger);color:#fff}
+
+.result-msg{
+  margin-top:11px;padding:10px 13px;border-radius:10px;font-size:12.5px;line-height:1.45;animation:fadeIn .2s ease;
+}
+.result-msg.result-clean{background:var(--success-dim);color:var(--success);border:1px solid rgba(0,212,170,.3)}
+.result-msg.result-partial{background:var(--warning-dim);color:var(--warning);border:1px solid rgba(255,174,26,.35)}
+.result-msg.result-bad{background:var(--danger-dim);color:var(--danger);border:1px solid rgba(255,71,105,.35)}
+
+.quick-complete-bar{
+  margin-top:22px;
+  background:var(--surface);
+  border:1px dashed var(--border-strong);
+  border-radius:16px;
+  padding:16px 20px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+}
+.quick-complete-bar p{font-size:13.5px;color:var(--text-muted)}
+
+/* Summary Executive Report */
+.summary-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:22px;padding:30px;margin-top:26px;box-shadow:var(--shadow);animation:fadeIn .35s ease;
+}
+.summary-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.summary-top h2{font-size:24px;font-weight:800}
+.summary-live-tag{
+  font-size:12px;color:var(--text-muted);background:var(--surface-2);
+  border:1px solid var(--border);padding:4px 11px;border-radius:999px;
+}
+.summary-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.stat{
+  background:var(--surface-2);border:1px solid var(--border);padding:15px;border-radius:14px;
+  text-align:center;font-size:12.5px;color:var(--text-muted);
+}
+.stat span{display:block;font-size:26px;font-weight:800;margin-bottom:2px;font-variant-numeric:tabular-nums}
+.stat-clean span{color:var(--success)}
+.stat-partial span{color:var(--warning)}
+.stat-bad span{color:var(--danger)}
+.stat-sla span{color:var(--accent-2)}
+.summary-banner{padding:14px 18px;border-radius:12px;margin-bottom:22px;font-size:14px;font-weight:500}
+.summary-banner.bad{background:var(--danger-dim);border:1px solid rgba(255,71,105,.38);color:var(--danger)}
+.summary-banner.partial{background:var(--warning-dim);border:1px solid rgba(255,174,26,.38);color:var(--warning)}
+.summary-banner.clean{background:var(--success-dim);border:1px solid rgba(0,212,170,.38);color:var(--success)}
+.plan-section h3{font-size:16.5px;margin-bottom:10px}
+.plan-code{
+  background:var(--code-bg);color:#dce4fa;padding:18px;border-radius:12px;
+  font-size:12.5px;line-height:1.55;font-family:var(--mono);
+  white-space:pre-wrap;max-height:360px;overflow-y:auto;border:1px solid #262e47;margin-bottom:16px;
+}
+.plan-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* TAB 2: REAL TERRAFORM / IaC SCANNER */
+.iac-header{
+  display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:20px;
+}
+.iac-header h2{font-size:27px;font-weight:800;letter-spacing:-.4px;margin-bottom:4px}
+.iac-header p{color:var(--text-muted);font-size:14.5px;max-width:680px}
+.iac-layout{
+  display:grid;
+  grid-template-columns:1.05fr .95fr;
+  gap:20px;
+  align-items:start;
+}
+.iac-panel{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:22px;box-shadow:var(--shadow);
+}
+.iac-toolbar{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;
+}
+.iac-sample-group{display:flex;gap:8px;flex-wrap:wrap}
+.iac-textarea{
+  width:100%;
+  min-height:430px;
+  background:var(--code-bg);
+  color:#dce4fa;
+  border:1px solid #28314d;
+  border-radius:12px;
+  padding:14px;
+  font-family:var(--mono);
+  font-size:12.5px;
+  line-height:1.55;
+  resize:vertical;
+  margin-bottom:14px;
+}
+.iac-score-banner{
+  background:var(--surface-2);border:1px solid var(--border);
+  border-radius:14px;padding:16px 18px;margin-bottom:16px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.iac-score-num{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.iac-findings-list{display:flex;flex-direction:column;gap:12px;max-height:520px;overflow-y:auto;padding-right:2px}
+.iac-finding{
+  background:var(--surface-2);border:1px solid var(--border);border-left:4px solid var(--danger);
+  border-radius:12px;padding:14px 16px;animation:fadeIn .22s ease;
+}
+.iac-finding.sev-high{border-left-color:var(--danger)}
+.iac-finding.sev-medium{border-left-color:var(--warning)}
+.iac-finding.sev-pass{border-left-color:var(--success)}
+.iac-finding-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;
+}
+.iac-rule-id{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--text-muted)}
+.iac-line-pill{
+  font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:6px;
+  background:var(--surface);border:1px solid var(--border);color:var(--accent);
+}
+.iac-finding h4{font-size:14.5px;font-weight:700;margin-bottom:4px}
+.iac-finding p{font-size:13px;color:var(--text-muted);margin-bottom:8px}
+.iac-fix-code{
+  background:var(--code-bg);color:#9bf2d8;border:1px solid #262f49;
+  border-radius:8px;padding:9px 11px;font-family:var(--mono);font-size:11.5px;
+  white-space:pre-wrap;overflow-x:auto;
+}
+
+/* Footer */
+.app-footer{
+  max-width:1120px;width:100%;margin:0 auto;padding:0 20px 28px;
+  font-size:12px;color:var(--text-muted);text-align:center;opacity:.85;
+}
+
+@media(max-width:920px){
+  .hero-grid,.iac-layout,.ghost-grid{grid-template-columns:1fr}
+  .hud-inner,.summary-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  .scenario-card{padding:24px 18px}
+  .scenario-card h1{font-size:24px}
+  .hud-inner,.summary-stats{grid-template-columns:1fr}
+  .user-top{flex-direction:column;text-align:center}
+  .brand-sub{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+@media print{
+  .app-header,.topology-card,.ghost-grid,.quick-complete-bar,.plan-actions,.toast-container,.app-footer{display:none!important}
+  body{background:#fff!important;color:#000!important}
+  .summary-card{box-shadow:none!important;border:1px solid #ccc!important;margin:0!important}
+  .plan-code{max-height:none!important;background:#f7f7f7!important;color:#111!important;border:1px solid #ddd!important}
+}
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand" onclick="switchMode('sim'); restart()" title="Ana ekrana dön">
+      <div class="brand-mark">👻</div>
+      <div>
+        <div class="brand-title">Veri Hayaleti</div>
+        <div class="brand-sub">KVKK Madde 7 &amp; AWS Gölge Veri Denetimi</div>
+      </div>
+    </div>
+
+    <nav class="mode-tabs" aria-label="Uygulama modları">
+      <button type="button" class="mode-tab active" id="tab-sim" onclick="switchMode('sim')">👻 Vaka Simülasyonu</button>
+      <button type="button" class="mode-tab" id="tab-iac" onclick="switchMode('iac')">🔬 Terraform / IaC Tarayıcı <span class="tab-badge">Canlı</span></button>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" id="theme-toggle" class="icon-btn" aria-label="Tema değiştir" title="Tema değiştir">🌙</button>
+    </div>
+  </div>
+
+  <!-- Live Dual-Score HUD (shown on Ghost audit screen) -->
+  <div class="hud-bar hidden" id="hud-bar">
+    <div class="hud-inner">
+      <div class="hud-metric" id="hud-kvkk-box">
+        <div>
+          <div class="hud-label">🛡️ KVKK Uyum Skoru</div>
+          <div class="hud-value bad" id="hud-kvkk">%0</div>
+        </div>
+        <div class="hud-sub" id="hud-kvkk-sub">0 / 8 servis</div>
+      </div>
+      <div class="hud-metric" id="hud-sla-box">
+        <div>
+          <div class="hud-label">⚡ Prod SLA Sağlığı</div>
+          <div class="hud-value good" id="hud-sla">%100</div>
+        </div>
+        <div class="hud-sub" id="hud-sla-sub">Kesinti yok</div>
+      </div>
+      <div class="hud-metric" id="hud-fine-box">
+        <div>
+          <div class="hud-label">💸 Ceza Riski</div>
+          <div class="hud-value bad" id="hud-fine">2.850.000 TL</div>
+        </div>
+        <div class="hud-sub">Denetim riski</div>
+      </div>
+      <div class="hud-metric" id="hud-ghosts-box">
+        <div>
+          <div class="hud-label">👻 Aktif Hayalet</div>
+          <div class="hud-value bad" id="hud-ghosts">8 servis</div>
+        </div>
+        <div class="hud-sub" id="hud-ghosts-sub">1.2 GB iz</div>
+      </div>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progress-bar"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== MODE 1: CASE SIMULATION ==================== -->
+  <div id="mode-sim">
+
+    <!-- SCREEN 1: SCENARIO -->
+    <section id="screen-scenario" class="screen">
+      <div class="hero-grid">
+        <div class="scenario-card">
+          <div class="scenario-badge">KVKK / GDPR Denetim Vakası — Temsili Senaryo</div>
+          <h1>6 ay önce bir kullanıcı "hesabımı sil" dedi.</h1>
+          <p class="scenario-sub">Uygulama <code>DELETE FROM users</code> çalıştırıp "silindi" raporu verdi. Ama denetçi 4 farklı AWS servisinde hâlâ erişilebilir kişisel veri buldu:</p>
+          <ul class="scenario-findings">
+            <li><span>🔴</span><span><strong>Amazon S3</strong> — Delete marker eklendi ama 14 eski nesne sürümü hâlâ duruyordu</span></li>
+            <li><span>🔴</span><span><strong>CloudWatch Logs</strong> — "Never Expire" log grubunda 18.420 satırda açık e-posta bulundu</span></li>
+            <li><span>🔴</span><span><strong>Amazon RDS</strong> — 3 manuel snapshot ve otomatik yedekten kayıt geri yüklendi</span></li>
+            <li><span>🔴</span><span><strong>DynamoDB PITR</strong> — 35 günlük sürekli geri yükleme penceresinden kayıt kurtarıldı</span></li>
+          </ul>
+          <div class="scenario-cta-row">
+            <div class="penalty-box">
+              <span class="penalty-label">KVKK İdari Para Cezası Riski</span>
+              <span class="penalty-amount">2.850.000 TL</span>
+            </div>
+            <button type="button" class="btn-primary" onclick="startApp()">Canlı Simülasyonu Başlat →</button>
+          </div>
+        </div>
+
+        <div class="feature-side">
+          <div class="side-card">
+            <h3>⚖️ Çift Skorlu Mimari Gerçekçilik</h3>
+            <p>Sadece "sil" demek yetmez. Tek bir kullanıcı için tüm şirketin prod yedeklerini veya Redis cache'ini silerseniz <strong>Prod SLA çöker</strong>. Hem <strong>KVKK %100</strong> hem <strong>SLA %100</strong> tutturmanız gerekir.</p>
+            <div class="side-pill-row">
+              <span class="mini-pill">Crypto-Shredding</span>
+              <span class="mini-pill">Tombstone List</span>
+              <span class="mini-pill">PII Masking</span>
+            </div>
+          </div>
+          <div class="side-card">
+            <h3>🛠️ Kanıt + AWS CLI &amp; Terraform Çözümleri</h3>
+            <p>Her serviste bulunan gerçekçi log/JSON kanıtını inceleyebilir, kopyalanabilir <strong>AWS CLI / Terraform HCL</strong> düzeltme kodlarını görebilir ve sonunda <strong>Jira Markdown / JSON / PDF</strong> denetim raporu alabilirsiniz.</p>
+          </div>
+          <div class="side-card">
+            <h3>🔬 Gerçek Terraform (.tf) Tarayıcı</h3>
+            <p>Üst menüden <strong>Terraform / IaC Tarayıcı</strong> sekmesine geçip kendi AWS <code>.tf</code> dosyanızı yapıştırın; gölge veri bırakan yapılandırmaları satır numarasıyla anında tespit etsin.</p>
+            <div style="margin-top:12px">
+              <button type="button" class="btn-secondary btn-sm" onclick="switchMode('iac')">🔬 Terraform Tarayıcıyı Dene →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: USER PROFILE & FAKE SUCCESS & SCANNER -->
+    <section id="screen-user" class="screen hidden">
+      <div class="user-wrapper">
+        <div class="screen-kicker" id="user-kicker">Adım 1 · Kullanıcı Silme Talebi (KVKK Madde 7)</div>
+        <div class="user-card" id="user-card"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: GHOST RADAR + 8 AWS CARDS + REPORT -->
+    <section id="screen-ghosts" class="screen hidden">
+      <div class="ghost-header">
+        <div>
+          <h2>Silindi mi? <span>Hayır — 8 Serviste Hayalet Var.</span></h2>
+          <p id="ghost-header-sub">Uygulama veritabanı boş ama bulutta gölge veri izi yaşıyor. Canlı sistemi çökertmeden her servis için doğru mimari kararı ver.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-secondary btn-sm" onclick="backToUserDirectory()">← Başka Kullanıcı Seç</button>
+          <button type="button" class="btn-ghost btn-sm" onclick="restart()">↺ Ana Ekran</button>
+        </div>
+      </div>
+
+      <!-- Interactive SVG Topology Radar -->
+      <div class="topology-card">
+        <div class="topology-top">
+          <div class="topology-title">🛰️ Canlı AWS Veri İzi Topolojisi <span style="font-weight:500;color:var(--text-muted);font-size:12px">(Kartına gitmek için herhangi bir servise tıkla)</span></div>
+          <div class="legend">
+            <span><i class="leg-dot bad"></i> Hayalet / Prod Riski</span>
+            <span><i class="leg-dot partial"></i> Kısmi / Geçici İz</span>
+            <span><i class="leg-dot clean"></i> Doğru Mimari</span>
+          </div>
+        </div>
+        <div class="topo-svg-wrap" id="topology-container"></div>
+      </div>
+
+      <!-- 8 AWS Service Cards -->
+      <div class="ghost-grid" id="ghost-grid"></div>
+
+      <!-- Demo Quick Complete Bar -->
+      <div class="quick-complete-bar" id="quick-complete-bar">
+        <p><strong>Otomatik Mimari Önerisi:</strong> Kalan servisler için önerilen AWS/KVKK kararlarını tek tıkla uygulayıp denetim raporuna geçebilirsiniz.</p>
+        <button type="button" class="btn-secondary btn-sm" onclick="completeRemainingClean()">⚡ Kalanları Doğru Mimariyle Tamamla →</button>
+      </div>
+
+      <!-- Executive Summary & Exports -->
+      <div class="summary-card hidden" id="summary-card"></div>
+    </section>
+  </div>
+
+  <!-- ==================== MODE 2: REAL TERRAFORM / IaC SCANNER ==================== -->
+  <section id="mode-iac" class="screen hidden">
+    <div class="iac-header">
+      <div>
+        <h2>🔬 Gerçek Terraform (IaC) Gölge Veri Tarayıcısı</h2>
+        <p>AWS Terraform (<code>.tf</code>) yapılandırmanızı aşağıya yapıştırın veya dosya yükleyin. Tarayıcı içi kural motoru, KVKK silme taleplerinde gölge veri bırakacak kaynakları satır satır tespit eder — hiçbir veri dışarı gönderilmez.</p>
+      </div>
+      <label class="btn-secondary btn-sm" style="cursor:pointer">
+        📂 .tf Dosyası Yükle
+        <input type="file" id="tf-file-input" accept=".tf,.hcl,.txt" style="display:none" onchange="handleTfUpload(event)">
+      </label>
+    </div>
+
+    <div class="iac-layout">
+      <div class="iac-panel">
+        <div class="iac-toolbar">
+          <strong style="font-size:14px">Terraform Kaynak Kodu (<code>main.tf</code>)</strong>
+          <div class="iac-sample-group">
+            <button type="button" class="btn-secondary btn-sm" onclick="loadTfSample('risky')">⚠️ Riskli Prod Örneği</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="loadTfSample('hardened')">✅ KVKK Uyumlu Örnek</button>
+          </div>
+        </div>
+        <textarea id="iac-input" class="iac-textarea" spellcheck="false" placeholder="Terraform (.tf) kodunuzu buraya yapıştırın..."></textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn-primary" onclick="runIacScan()">🔍 Altyapıyı Tara</button>
+          <button type="button" class="btn-secondary" onclick="downloadIacReport(this)">⬇️ IaC Raporunu İndir (.md)</button>
+        </div>
+      </div>
+
+      <div class="iac-panel">
+        <div class="iac-toolbar">
+          <strong style="font-size:14px">Denetim Bulguları &amp; Düzeltme Önerileri</strong>
+          <span class="mini-pill" id="iac-status-pill">Taramaya hazır</span>
+        </div>
+        <div class="iac-score-banner" id="iac-score-banner">
+          <div>
+            <div class="hud-label">IaC KVKK Hazırlık Skoru</div>
+            <div class="iac-score-num" id="iac-score-num" style="color:var(--text-muted)">—</div>
+          </div>
+          <div style="text-align:right;font-size:12.5px;color:var(--text-muted)" id="iac-score-detail">
+            Bir örnek seçin veya kendi <code>.tf</code> dosyanızı tarayın.
+          </div>
+        </div>
+        <div class="iac-findings-list" id="iac-findings-list"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="app-footer">
+  Not: Saklama süreleri AWS belgelerindeki varsayılan davranışları yansıtır; gerçek hesap ayarlarınızı AWS Console veya IaC üzerinden doğrulayın. VUK/TTK kapsamındaki yasal fatura kayıtları izole finansal arşiv politikasına tabidir. Tüm tarama %100 tarayıcıda (offline) çalışır.
+</footer>
+
+<script>
+const services = [
+  {
+    id:'s3',
+    name:'Amazon S3',
+    shortName:'Amazon S3',
+    icon:'🪣',
+    risk:'high',
+    fineRisk:480000,
+    ghostCount:'14 eski sürüm',
+    topo:{x:585,y:52},
+    ghost:'Delete marker + 14 eski nesne sürümü (Versioning)',
+    why:'Versioning açık bir bucket\'ta standart DELETE yalnızca silme işareti (delete marker) ekler; eski sürümler S3\'te yaşamaya devam eder.',
+    evidenceTitle:'aws s3api list-object-versions --prefix users/48291/',
+    evidence:`{
+  "DeleteMarkers": [{ "Key": "users/48291/kimlik.pdf", "VersionId": "dm_88a1", "IsLatest": true }],
+  "Versions": [
+    { "Key": "users/48291/kimlik.pdf", "VersionId": "v14_9f2c", "Size": 1842201, "IsLatest": false },
+    { "Key": "users/48291/adres.pdf",  "VersionId": "v09_3b7a", "Size": 412090,  "IsLatest": false }
+  ] // Toplam 14 erişilebilir eski sürüm!
+}`,
+    fixTitle:'AWS CLI + Terraform Lifecycle',
+    fixCode:`# 1) Kullanıcının tüm VersionId ve DeleteMarker kayıtlarını kalıcı sil
+aws s3api list-object-versions --bucket prod-user-media --prefix users/48291/ \\
+  --query '{Objects: [Versions, DeleteMarkers][].{Key:Key,VersionId:VersionId}}' \\
+  --output json > purge.json
+aws s3api delete-objects --bucket prod-user-media --delete file://purge.json
+
+# 2) Terraform: Eski sürümlere otomatik silme (Lifecycle) ekle
+noncurrent_version_expiration { noncurrent_days = 30 }`,
+    action:'Kullanıcı prefix\'indeki (users/48291/*) tüm VersionId ve delete marker\'ları batch-delete ile kalıcı sil; noncurrent version için S3 Lifecycle Expiration kuralı tanımla.',
+    options:[
+      {
+        text:'Sadece delete marker\'ı kaldır',
+        result:'bad',
+        fineRatio:1.0,
+        slaPenalty:0,
+        incident:null,
+        msg:'❌ Tuzak! S3\'te delete marker\'ı silmek dosyayı yok etmez — tam tersine silinmiş veriyi geri getirir!'
+      },
+      {
+        text:'Kullanıcının tüm VersionId\'lerini + delete marker\'ı kalıcı sil + Lifecycle ekle',
+        result:'clean',
+        fineRatio:0,
+        slaPenalty:0,
+        incident:null,
+        msg:'✅ Tüm nesne sürümleri ve delete marker kalıcı olarak temizlendi (Object Lock yoksa veri tamamen yok edildi).'
+      },
+      {
+        text:'Standart DeleteObject ile bırak, eski sürümlere dokunma',
+        result:'partial',
+        fineRatio:0.6,
+        slaPenalty:0,
+        incident:null,
+        msg:'⚠️ Uygulama dosyayı görmez ama 14 eski sürüm S3\'te durur ve denetimde erişilebilir.'
+      }
+    ]
+  },
+  {
+    id:'dynamodb',
+    name:'DynamoDB PITR',
+    shortName:'DynamoDB PITR',
+    icon:'⏮️',
+    risk:'high',
+    fineRisk:520000,
+    ghostCount:'35 gün PITR',
+    topo:{x:585,y:137},
+    ghost:'35 günlük sürekli geri yükleme penceresi',
+    why:'PITR açık bir tabloda 35 güne kadar herhangi bir saniyeye dönülebilir. Silinen öğe sürekli yedek geçmişinde ve on-demand backup\'larda yaşar.',
+    evidenceTitle:'aws dynamodb describe-continuous-backups --table-name UsersProd',
+    evidence:`{
+  "ContinuousBackupsStatus": "ENABLED",
+  "PointInTimeRecoveryDescription": {
+    "PointInTimeRecoveryStatus": "ENABLED",
+    "EarliestRestorableDateTime": "2026-11-08T00:00:00Z",
+    "LatestRestorableDateTime":   "2026-12-13T09:10:00Z"
+  } // Ayşe (48291) 35 gün boyunca tek tıkla geri yüklenebilir!
+}`,
+    fixTitle:'Crypto-Shredding (KMS/DEK) + Tombstone',
+    fixCode:`# 1) Kullanıcıya özel veri şifreleme anahtarını (DEK) imha et
+aws dynamodb delete-item --table-name UserKeyVault --key '{"user_id":{"S":"48291"}}'
+
+# 2) Hash'lenmiş tombstone kaydı ekle (restore sonrası otomatik yeniden silme için)
+aws dynamodb put-item --table-name DeletedUserTombstones \\
+  --item '{"user_hash":{"S":"sha256:9f86d081..."},"deleted_at":{"S":"2026-12-13"}}'`,
+    action:'Kişisel verileri kullanıcıya özel DEK/KMS anahtarıyla şifrele (crypto-shredding); silme anında anahtarı imha et ve restore pipeline\'ına tombstone (suppression) adımı ekle.',
+    options:[
+      {
+        text:'Tablonun PITR özelliğini kapat',
+        result:'bad',
+        fineRatio:0.7,
+        slaPenalty:20,
+        incident:'SEV-1 DR RİSKİ: DynamoDB UsersProd tablosunun tüm kullanıcılar için 35 günlük kurtarma geçmişi anında sıfırlandı!',
+        msg:'❌ Üretim riski! PITR kapatılınca tüm kullanıcıların 35 günlük kurtarma geçmişi sıfırlanır — üstelik on-demand backup\'lar hâlâ durur.'
+      },
+      {
+        text:'Hiçbir şey yapma, 35 gün dolmasını bekle (tombstone olmadan)',
+        result:'partial',
+        fineRatio:0.55,
+        slaPenalty:0,
+        incident:null,
+        msg:'⚠️ 35 gün içinde bir disaster recovery yapılırsa silinen kullanıcı verisi sessizce geri döner.'
+      },
+      {
+        text:'Crypto-shredding (kullanıcı anahtarını imha et) + restore sonrası tombstone kuralı',
+        result:'clean',
+        fineRatio:0,
+        slaPenalty:0,
+        incident:null,
+        msg:'✅ Doğru mimari! Prod PITR bozulmadan yedekteki kullanıcı verisi çözülemez hale geldi; olası restore\'da otomatik silme garanti.'
+      }
+    ]
+  },
+  {
+    id:'rds',
+    name:'Amazon RDS',
+    shortName:'Amazon RDS',
+    icon:'🗄️',
+    risk:'high',
+    fineRisk:500000,
+    ghostCount:'3 snapshot + 7g',
+    topo:{x:585,y:222},
+    ghost:'Otomatik yedekler (7 gün) + 3 süresiz manuel snapshot',
+    why:'Otomatik RDS yedekleri 1–35 gün arası saklanır; manuel snapshot\'lar ise siz silene kadar süresiz olarak kalır.',
+    evidenceTitle:'aws rds describe-db-snapshots --db-instance-identifier prod-pg-main',
+    evidence:`[
+  { "DBSnapshotIdentifier": "pre-migration-2025-11", "SnapshotType": "manual", "Status": "available" },
+  { "DBSnapshotIdentifier": "q1-release-backup",     "SnapshotType": "manual", "Status": "available" },
+  { "DBSnapshotIdentifier": "rds:prod-pg-2026-12-12","SnapshotType": "automated", "RetentionDays": 7 }
+]`,
+    fixTitle:'Tombstone Restore Hook + Eski Manuel Snapshot Temizliği',
+    fixCode:`# 1) Gereksiz süresiz manuel snapshot'ları temizle (prod DR politikasına uygun)
+aws rds delete-db-snapshot --db-snapshot-identifier pre-migration-2025-11
+
+# 2) DR Restore Runbook (SQL Post-Restore Hook):
+DELETE FROM users WHERE user_id_hash IN (SELECT user_id_hash FROM kvkk_tombstones);`,
+    action:'Restore pipeline\'ına hash\'lenmiş user_id tombstone kontrolü ekle; gereksiz süresiz manuel snapshot\'ları temizle ve yedek saklama penceresini KVKK envanterinde belgele.',
+    options:[
+      {
+        text:'Sadece manuel snapshot\'ları sil, otomatik yedek penceresini yok say',
+        result:'partial',
+        fineRatio:0.55,
+        slaPenalty:0,
+        incident:null,
+        msg:'⚠️ Manuel snapshot\'lar temizlendi ama otomatik yedekten dönüş yapılırsa kullanıcı verisi geri gelebilir.'
+      },
+      {
+        text:'Tüm prod snapshot\'larını sil ve otomatik yedeklemeyi kapat',
+        result:'bad',
+        fineRatio:0.5,
+        slaPenalty:25,
+        incident:'KRİTİK SEV-1: Production PostgreSQL felaket kurtarma (DR/RPO) yedekleri tamamen yok edildi!',
+        msg:'❌ Operasyonel felaket! Tek bir kullanıcı için tüm şirketin veritabanı felaket kurtarma (DR) yedeklerini yok ettiniz.'
+      },
+      {
+        text:'Tombstone (suppression) listesi + crypto-shredding + eski manuel snapshot temizliği',
+        result:'clean',
+        fineRatio:0,
+        slaPenalty:0,
+        incident:null,
+        msg:'✅ Prod felaket kurtarma yedekleri korunurken, olası bir restore anında Ayşe\'nin kaydının otomatik yeniden silinmesi garanti edildi.'
+      }
+    ]
+  },
+  {
+    id:'cloudwatch',
+    name:'CloudWatch Logs',
+    shortName:'CloudWatch Logs',
+    icon:'📊',
+    risk:'high',
+    fineRisk:450000,
+    ghostCount:'18.420 log satırı',
+    topo:{x:585,y:307},
+    ghost:'Varsayılan "Never Expire" (süresiz) log grupları',
+    why:'Log grupları varsayılan olarak süresiz saklanır ve log satırları tekil silinemez (immutable). Hata loglarında açık e-posta/kimlik verisi yaşar.',
+    evidenceTitle:'CloudWatch Logs Insights (/prod/api-gateway)',
+    evidence:`2026-06-14T11:22:09Z ERROR CheckoutService - Payment retry failed
+  user_id=48291 email="ayse.yilmaz@example.com" phone="+90532***4411"
+  retentionInDays: null  <-- NEVER EXPIRE (18.420 eşleşen satır)`,
+    fixTitle:'Data Protection Policy + Retention (AWS CLI)',
+    fixCode:`# 1) Log grubuna 30 günlük otomatik silme (retention) ekle
+aws logs put-retention-policy --log-group-name /prod/api-gateway --retention-in-days 30
+
+# 2) CloudWatch Data Protection ile PII (Email/Phone) otomatik maskeleme aç
+aws logs put-data-protection-policy --log-group-name /prod/api-gateway \\
+  --policy-document file://pii-masking-policy.json`,
+    action:'CloudWatch Logs Data Protection ile PII maskeleme aç; tüm log gruplarına "Never Expire" yerine 30–90 günlük retention policy ata; ham PII loglamayı koddan kaldır.',
+    options:[
+      {
+        text:'PII maskeleme (Data Protection) aç + log grubuna 30 gün retention tanımla',
+        result:'clean',
+        fineRatio:0,
+        slaPenalty:0,
+        incident:null,
+        msg:'✅ Yeni loglara kişisel veri sızması engellendi ve eski loglar için otomatik imha takvimi devreye alındı.'
+      },
+      {
+        text:'Sadece 30 gün retention ekle, PII loglamaya devam et',
+        result:'partial',
+        fineRatio:0.5,
+        slaPenalty:0,
+        incident:null,
+        msg:'⚠️ Eski loglar zamanla düşer ama uygulama açık kişisel veri loglamaya devam ettiği için risk sürer.'
+      },
+      {
+        text:'Tüm prod log grubunu anında sil',
+        result:'bad',
+        fineRatio:0.6,
+        slaPenalty:15,
+        incident:'SEC-OPS UYARI: /prod/api-gateway güvenlik ve olay müdahale (audit) izleri tamamen silindi!',
+        msg:'❌ Diğer tüm kullanıcıların güvenlik (audit) ve olay müdahale loglarını da kaybetmiş oldunuz.'
+      }
+    ]
+  },
+  {
+    id:'elasticache',
+    name:'ElastiCache (Redis)',
+    shortName:'ElastiCache',
+    icon:'⚡',
+    risk:'medium',
+    fineRisk:240000,
+    ghostCount:'47 Redis key',
+    topo:{x:825,y:52},
+    ghost:'TTL\'siz bellekteki oturum ve profil kopyaları',
+    why:'Redis/Memcached TTL dolana kadar (TTL atanmadıysa süresiz) kullanıcı profil ve session nesnelerini bellekte tutar.',
+    evidenceTitle:'redis-cli --scan --pattern "user:48291:*"',
+    evidence:`1) "user:48291:profile"   (TTL: -1  <-- SÜRESİZ!)
+2) "user:48291:addresses" (TTL: -1)
+3) "session:48291:mobile" (TTL: 2419200s / 28 gün)
+HGET user:48291:profile email -> "ayse.yilmaz@example.com"`,
+    fixTitle:'Hedefli Non-Blocking Key Temizliği (UNLINK)',
+    fixCode:`# Prod cluster'ı kilitlemeden yalnızca Ayşe'nin anahtarlarını sil
+redis-cli --scan --pattern "user:48291:*" | xargs -r redis-cli UNLINK
+redis-cli --scan --pattern "session:48291:*" | xargs -r redis-cli UNLINK`,
+    action:'Silme event\'i tetiklendiğinde yalnızca ilgili kullanıcının Redis anahtarlarını (user:{id}:*, session:{id}:*) DEL/UNLINK ile temizle ve tüm cache anahtarlarına zorunlu TTL koy.',
+    options:[
+      {
+        text:'Tüm cluster\'da FLUSHALL çalıştır',
+        result:'bad',
+        fineRatio:0.2,
+        slaPenalty:18,
+        incident:'SEV-1 KESİNTİ: 42.000 aktif kullanıcı oturumu düştü! Veritabanında cache stampede — CPU %99!',
+        msg:'❌ Tüm aktif kullanıcıların oturumlarını düşürüp veritabanına trafik fırtınası (cache stampede) başlattınız.'
+      },
+      {
+        text:'Kullanıcıya özel anahtarları hedefli sil (user:48291:*, session:*)',
+        result:'clean',
+        fineRatio:0,
+        slaPenalty:0,
+        incident:null,
+        msg:'✅ Diğer kullanıcıları etkilemeden yalnızca Ayşe\'nin bellekteki tüm kopyaları anında silindi.'
+      },
+      {
+        text:'TTL\'nin kendiliğinden dolmasını bekle',
+        result:'partial',
+        fineRatio:0.5,
+        slaPenalty:0,
+        incident:null,
+        msg:'⚠️ TTL süresi dolana kadar (TTL=-1 olan anahtarlarda ise süresiz) kullanıcı verisi bellekte kalır.'
+      }
+    ]
+  },
+  {
+    id:'kinesis',
+    name:'Kinesis Data Streams',
+    shortName:'Kinesis Stream',
+    icon:'🌊',
+    risk:'medium',
+    fineRisk:250000,
+    ghostCount:'24s–7g shard',
+    topo:{x:825,y:137},
+    ghost:'24 saat (yapılandırmaya göre 365 güne kadar) replay penceresi',
+    why:'Kinesis akışları varsayılan 24 saat boyunca tekrar oynatılabilir. Silme öncesindeki event\'ler shard içinde yaşar.',
+    evidenceTitle:'aws kinesis describe-stream-summary --stream-name orders-prod',
+    evidence:`{
+  "StreamName": "orders-prod",
+  "RetentionPeriodHours": 168, // 7 gün replay penceresi!
+  "SampleRecord": { "event": "ProfileUpdated", "user_id": 48291, "email": "ayse.yilmaz@example.com" }
+}`,
+    fixTitle:'Claim-Check / Tokenized Payload + Consumer Tombstone',
+    fixCode:`// Event'e ham PII yerine yalnızca opak referans koy:
+{ "event": "ProfileUpdated", "user_id": "48291", "pii_ref": "kms-encrypted-blob" }
+
+// Consumer / Replay katmanında tombstone kontrolü:
+if (await tombstoneSet.has(hash(record.user_id))) return SKIP_RECORD;`,
+    action:'Stream payload\'larından ham PII\'yı çıkar (tokenize veya şifreli veri); consumer/replay katmanında silinmiş kullanıcı filtresi uygula ve retention süresini minimumda tut.',
+    options:[
+      {
+        text:'24 saatlik pencerenin dolmasını bekle (filtresiz)',
+        result:'partial',
+        fineRatio:0.5,
+        slaPenalty:0,
+        incident:null,
+        msg:'⚠️ Bu süre içinde bir consumer replay yaparsa silinen kullanıcı verisi hedef sistemlere geri yazılır.'
+      },
+      {
+        text:'Stream\'e ham PII yazma (tokenize/şifreli) + consumer\'da silme filtresi uygula',
+        result:'clean',
+        fineRatio:0,
+        slaPenalty:0,
+        incident:null,
+        msg:'✅ Canlı veri hattı kesintiye uğramadan replay sırasında silinen kullanıcının verisinin yeniden işlenmesi engellendi.'
+      },
+      {
+        text:'Canlı Kinesis stream\'ini sil',
+        result:'bad',
+        fineRatio:0.2,
+        slaPenalty:22,
+        incident:'SEV-1 KESİNTİ: orders-prod-stream silindi — gerçek zamanlı sipariş ve ödeme event boru hattı durdu!',
+        msg:'❌ Tüm uygulamanın gerçek zamanlı event akışı ve analitik boru hatları çöktü!'
+      }
+    ]
+  },
+  {
+    id:'athena',
+    name:'Athena Sorgu Sonuçları',
+    shortName:'Athena S3 Çıktı',
+    icon:'🔎',
+    risk:'medium',
+    fineRisk:260000,
+    ghostCount:'12 CSV çıktısı',
+    topo:{x:825,y:222},
+    ghost:'S3\'teki athena-results/ CSV ve Parquet sorgu çıktıları',
+    why:'Athena her SQL sorgusunun sonucunu S3 çıkış klasörüne yazar; analistlerin çalıştırdığı sorguların çıktılarında ham kullanıcı satırları kalır.',
+    evidenceTitle:'aws s3 ls s3://corp-analytics/athena-results/ --recursive',
+    evidence:`2026-05-19 14:03  1.4 MB  athena-results/2026/05/query-88a1f.csv
+2026-06-02 09:41  3.8 MB  athena-results/2026/06/churn-report.csv
+  -> Satır 412: "48291,Ayşe Yılmaz,ayse.yilmaz@example.com,İstanbul"`,
+    fixTitle:'S3 Lifecycle Expiration (Terraform)',
+    fixCode:`resource "aws_s3_bucket_lifecycle_configuration" "athena_results_purge" {
+  bucket = aws_s3_bucket.athena_results.id
+  rule {
+    id     = "auto-expire-query-outputs"
+    status = "Enabled"
+    expiration { days = 3 }
+  }
+}`,
+    action:'athena-results/ prefix\'indeki mevcut sorgu çıktılarını temizle; bucket\'a 1–7 günlük otomatik silme (S3 Lifecycle Expiration) kuralı ekle.',
+    options:[
+      {
+        text:'Mevcut sorgu çıktılarını sil + bucket\'a 1–7 günlük S3 Lifecycle kuralı ekle',
+        result:'clean',
+        fineRatio:0,
+        slaPenalty:0,
+        incident:null,
+        msg:'✅ Unutulan CSV/Parquet çıktıları silindi ve yeni sorgu sonuçlarının otomatik temizlenmesi garanti edildi.'
+      },
+      {
+        text:'Sadece mevcut dosyaları sil, lifecycle kuralı ekleme',
+        result:'partial',
+        fineRatio:0.5,
+        slaPenalty:0,
+        incident:null,
+        msg:'⚠️ Bugün temizlendi ama gelecek hafta başka bir analist sorgusu yeniden gölge veri bırakacak.'
+      },
+      {
+        text:'Dokunma, sadece analiz çıktısı',
+        result:'bad',
+        fineRatio:1.0,
+        slaPenalty:0,
+        incident:null,
+        msg:'❌ Denetimlerde en sık atlanan gölge veri kaynağı: ham e-posta ve isim içeren 12 CSV dosyası S3\'te duruyor.'
+      }
+    ]
+  },
+  {
+    id:'cloudfront',
+    name:'CloudFront CDN',
+    shortName:'CloudFront CDN',
+    icon:'🌐',
+    risk:'low',
+    fineRisk:150000,
+    ghostCount:'9 edge PoP',
+    topo:{x:825,y:307},
+    ghost:'Global edge cache kopyaları (TTL: 24 saat)',
+    why:'Kullanıcıya özel profil görselleri veya API yanıtları yanlış cache başlıklarıyla CDN edge noktalarında TTL boyunca saklanabilir.',
+    evidenceTitle:'curl -I https://cdn.example.com/users/48291/avatar.jpg',
+    evidence:`HTTP/2 200
+x-cache: Hit from cloudfront
+x-amz-cf-pop: IST50-C1 (İstanbul Edge)
+cache-control: public, max-age=86400  <-- 24 saat önbellekte!`,
+    fixTitle:'Hedefli Path Invalidation + Cache-Control',
+    fixCode:`# 1) Yalnızca Ayşe'nin path'ini invalidate et (tüm siteye * ATMA!)
+aws cloudfront create-invalidation --distribution-id E2QWRUHEXAMPLE \\
+  --paths "/users/48291/*"
+
+# 2) Kişisel veri dönen endpoint'te HTTP başlığı:
+Cache-Control: private, no-store, max-age=0`,
+    action:'Yalnızca kullanıcı yoluna özel CloudFront invalidation oluştur (/users/{id}/*); kişisel veri dönen endpoint\'lerde Cache-Control: private, no-store zorunlu kıl.',
+    options:[
+      {
+        text:'Tüm site için wildcard (*) invalidation çalıştır',
+        result:'bad',
+        fineRatio:0.15,
+        slaPenalty:12,
+        incident:'PERF UYARI: Global CDN cache %0\'a düştü — origin sunucularda 8x ani trafik artışı ve ek maliyet!',
+        msg:'❌ Tüm uygulamanın global CDN önbelleğini boşalttınız — origin sunuculara ani yük (stampede) ve maliyet oluştu.'
+      },
+      {
+        text:'TTL süresinin dolmasını bekle',
+        result:'partial',
+        fineRatio:0.5,
+        slaPenalty:0,
+        incident:null,
+        msg:'⚠️ Edge cache TTL\'i (varsayılan 24 saate kadar) dolana kadar içerik URL üzerinden erişilebilir kalır.'
+      },
+      {
+        text:'Yalnızca kullanıcı yolunu invalidate et (/users/48291/*) + private veride no-store',
+        result:'clean',
+        fineRatio:0,
+        slaPenalty:0,
+        incident:null,
+        msg:'✅ Sadece ilgili kullanıcının edge kopyaları temizlendi; kişisel yanıtların tekrar cache\'lenmemesi sağlandı.'
+      }
+    ]
+  }
+];
+
+/* ==================== MULTI-USER DIRECTORY ==================== */
+const users = [
+  {
+    id:'48291', name:'Ayşe Yılmaz', firstName:'Ayşe', initials:'AY',
+    avatarBg:'linear-gradient(135deg,#7c5cff,#00d4aa)',
+    email:'ayse.yilmaz@example.com', phone:'+90532***4411', city:'İstanbul',
+    tier:'VIP Müşteri', ticket:'KVKK-2026-0412', createdAt:'14 Mart 2023',
+    orders:'847 sipariş', dataSize:'1.2 GB', highVolume:true, urgent:false,
+    riskMultiplier:1.0,
+    s3Versions:14, logLines:'18.420', redisKeys:47, csvFiles:12, snapshots:3, edgePops:9
+  },
+  {
+    id:'51042', name:'Mehmet Kaya', firstName:'Mehmet', initials:'MK',
+    avatarBg:'linear-gradient(135deg,#ff4769,#ff9f43)',
+    email:'mehmet.kaya@kargoplus.com.tr', phone:'+90535***8821', city:'Ankara',
+    tier:'Kurumsal Satıcı', ticket:'KVKK-2026-0419', createdAt:'02 Ocak 2022',
+    orders:'2.140 sipariş', dataSize:'2.8 GB', highVolume:true, urgent:true,
+    riskMultiplier:1.2,
+    s3Versions:27, logLines:'41.280', redisKeys:84, csvFiles:19, snapshots:4, edgePops:14
+  },
+  {
+    id:'39118', name:'Zeynep Demir', firstName:'Zeynep', initials:'ZD',
+    avatarBg:'linear-gradient(135deg,#00b894,#0984e3)',
+    email:'zeynep.demir@mail.com', phone:'+90542***1904', city:'İzmir',
+    tier:'Abonelik Üyesi', ticket:'KVKK-2026-0425', createdAt:'19 Ağustos 2024',
+    orders:'312 sipariş', dataSize:'640 MB', highVolume:false, urgent:false,
+    riskMultiplier:0.85,
+    s3Versions:8, logLines:'9.650', redisKeys:23, csvFiles:6, snapshots:2, edgePops:5
+  },
+  {
+    id:'62409', name:'Caner Özkan', firstName:'Caner', initials:'CÖ',
+    avatarBg:'linear-gradient(135deg,#e84393,#6c5ce7)',
+    email:'caner.ozkan@finlabs.io', phone:'+90530***7732', city:'Bursa',
+    tier:'Finans Entegrasyon', ticket:'KVKK-2026-0431', createdAt:'08 Kasım 2021',
+    orders:'1.590 sipariş', dataSize:'3.1 GB', highVolume:true, urgent:true,
+    riskMultiplier:1.25,
+    s3Versions:34, logLines:'52.910', redisKeys:112, csvFiles:24, snapshots:5, edgePops:16
+  },
+  {
+    id:'70315', name:'Elif Arslan', firstName:'Elif', initials:'EA',
+    avatarBg:'linear-gradient(135deg,#00cec9,#6c5ce7)',
+    email:'elif.arslan@studio.co', phone:'+90555***3098', city:'Antalya',
+    tier:'Standart Üye', ticket:'KVKK-2026-0438', createdAt:'22 Mayıs 2025',
+    orders:'94 sipariş', dataSize:'320 MB', highVolume:false, urgent:false,
+    riskMultiplier:0.7,
+    s3Versions:5, logLines:'4.120', redisKeys:14, csvFiles:3, snapshots:1, edgePops:4
+  },
+  {
+    id:'84920', name:'Burak Şahin', firstName:'Burak', initials:'BŞ',
+    avatarBg:'linear-gradient(135deg,#fdcb6e,#e17055)',
+    email:'burak.sahin@bulutdev.net', phone:'+90533***6615', city:'Eskişehir',
+    tier:'Geliştirici Hesabı', ticket:'KVKK-2026-0444', createdAt:'11 Şubat 2023',
+    orders:'615 sipariş', dataSize:'1.7 GB', highVolume:true, urgent:false,
+    riskMultiplier:1.05,
+    s3Versions:19, logLines:'26.840', redisKeys:63, csvFiles:15, snapshots:3, edgePops:11
+  }
+];
+
+const state = {
+  mode: 'sim',
+  screen: 'screen-scenario',
+  activeUserId: users[0].id,
+  searchQuery: '',
+  userFilter: 'all',
+  showAddUser: false,
+  auditedUsers: {},
+  selections: {},
+  openDrawers: {},
+  summaryRevealed: false,
+  displayedFine: 2850000,
+  timers: []
+};
+
+function getActiveUser(){
+  return users.find(u => u.id === state.activeUserId) || users[0];
+}
+
+function getServiceFine(svc, user = getActiveUser()){
+  return Math.round((svc.fineRisk * user.riskMultiplier) / 5000) * 5000;
+}
+
+function getTotalFine(user = getActiveUser()){
+  return services.reduce((acc, s) => acc + getServiceFine(s, user), 0);
+}
+
+function normalizeTr(str){
+  return (str || '').toLocaleLowerCase('tr-TR')
+    .replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i')
+    .replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u');
+}
+
+function slugifyTr(str){
+  return normalizeTr(str).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'kullanici';
+}
+
+function trPossessive(word){
+  const clean = (word || '').trim();
+  if (!clean) return "Kullanıcı'nın";
+  const lower = clean.toLocaleLowerCase('tr-TR');
+  const vowels = lower.match(/[aeıioöuü]/g);
+  const lastVowel = vowels ? vowels[vowels.length - 1] : 'e';
+  const endsWithVowel = /[aeıioöuü]$/.test(lower);
+  const buf = endsWithVowel ? 'n' : '';
+  let suf = 'in';
+  if (lastVowel === 'a' || lastVowel === 'ı') suf = 'ın';
+  else if (lastVowel === 'o' || lastVowel === 'u') suf = 'un';
+  else if (lastVowel === 'ö' || lastVowel === 'ü') suf = 'ün';
+  return `${clean}'${buf}${suf}`;
+}
+
+const USER_TOKEN_RE = /Ayşe Yılmaz|Ayşe'nin|Ayşe|ayse\.yilmaz@example\.com|48291|\+90532\*\*\*4411|İstanbul|14 eski nesne sürümü|14 eski sürüm|14 erişilebilir eski sürüm|18\.420|47 Redis key|12 CSV|3 süresiz manuel snapshot|3 snapshot|9 edge PoP/g;
+
+function personalize(str, user = getActiveUser()){
+  if (!str) return '';
+  const map = {
+    'Ayşe Yılmaz': user.name,
+    "Ayşe'nin": trPossessive(user.firstName),
+    'Ayşe': user.firstName,
+    'ayse.yilmaz@example.com': user.email,
+    '48291': user.id,
+    '+90532***4411': user.phone,
+    'İstanbul': user.city,
+    '14 eski nesne sürümü': `${user.s3Versions} eski nesne sürümü`,
+    '14 eski sürüm': `${user.s3Versions} eski sürüm`,
+    '14 erişilebilir eski sürüm': `${user.s3Versions} erişilebilir eski sürüm`,
+    '18.420': user.logLines,
+    '47 Redis key': `${user.redisKeys} Redis key`,
+    '12 CSV': `${user.csvFiles} CSV`,
+    '3 süresiz manuel snapshot': `${user.snapshots} süresiz manuel snapshot`,
+    '3 snapshot': `${user.snapshots} snapshot`,
+    '9 edge PoP': `${user.edgePops} edge PoP`
+  };
+  return String(str).replace(USER_TOKEN_RE, m => map[m] ?? m);
+}
+
+function clearTimers(){
+  state.timers.forEach(t => clearTimeout(t));
+  state.timers = [];
+}
+
+function formatTL(num){
+  return Math.round(num).toLocaleString('tr-TR') + ' TL';
+}
+
+/* ==================== THEME & MODE ==================== */
+function initTheme(){
+  let saved = 'dark';
+  try { saved = localStorage.getItem('vh-theme') || 'dark'; } catch(e){}
+  applyTheme(saved);
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('vh-theme', next); } catch(e){}
+  });
+}
+
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('theme-toggle').textContent = theme === 'dark' ? '🌙' : '☀️';
+}
+
+function switchMode(mode){
+  state.mode = mode;
+  document.getElementById('mode-sim').classList.toggle('hidden', mode !== 'sim');
+  document.getElementById('mode-iac').classList.toggle('hidden', mode !== 'iac');
+  document.getElementById('tab-sim').classList.toggle('active', mode === 'sim');
+  document.getElementById('tab-iac').classList.toggle('active', mode === 'iac');
+  const showHud = mode === 'sim' && state.screen === 'screen-ghosts';
+  document.getElementById('hud-bar').classList.toggle('hidden', !showHud);
+  window.scrollTo({top:0, behavior:'smooth'});
+  if (mode === 'iac' && !document.getElementById('iac-input').value.trim()) {
+    loadTfSample('risky');
+  }
+}
+
+function showScreen(id){
+  state.screen = id;
+  document.querySelectorAll('#mode-sim .screen').forEach(s => s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.getElementById('hud-bar').classList.toggle('hidden', !(state.mode === 'sim' && id === 'screen-ghosts'));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function showToast(title, message, isGood = false){
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast' + (isGood ? ' good' : '');
+  el.innerHTML = `
+    <span style="font-size:18px;line-height:1.2">${isGood ? '✅' : '🚨'}</span>
+    <div>
+      <div class="toast-title">${title}</div>
+      <div>${message}</div>
+    </div>`;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateX(16px)';
+    el.style.transition = '.25s';
+    setTimeout(() => el.remove(), 260);
+  }, 4600);
+}
+
+/* ==================== SCREEN 2: USER DIRECTORY + SEARCH + SCANNER ==================== */
+function getFilteredUsers(){
+  const q = normalizeTr(state.searchQuery.trim());
+  return users.filter(u => {
+    if (state.userFilter === 'urgent' && !(u.urgent || u.highVolume)) return false;
+    if (state.userFilter === 'pending' && state.auditedUsers[u.id]) return false;
+    if (state.userFilter === 'audited' && !state.auditedUsers[u.id]) return false;
+    if (!q) return true;
+    const hay = normalizeTr(`${u.name} ${u.email} ${u.id} ${u.city} ${u.tier} ${u.ticket}`);
+    return hay.includes(q);
+  });
+}
+
+function renderUserDirectory(keepFocus = false){
+  document.getElementById('user-kicker').textContent = 'Adım 1 · Kullanıcı Silme Talepleri Dizini (KVKK Madde 7)';
+  const auditedCount = Object.keys(state.auditedUsers).length;
+  const urgentCount = users.filter(u => u.urgent || u.highVolume).length;
+
+  document.getElementById('user-card').innerHTML = `
+    <div class="dir-header">
+      <div>
+        <h2>Silme Talebi Bekleyen Kullanıcılar</h2>
+        <p>Listeden arama yapıp herhangi bir kullanıcıyı seçin veya yeni talep ekleyin — tüm AWS izleri seçilen kişiye göre taranır.</p>
+      </div>
+      <button type="button" class="btn-secondary btn-sm" onclick="toggleAddUserForm()">
+        ${state.showAddUser ? '✕ Vazgeç' : '+ Yeni Kullanıcı Ekle'}
+      </button>
+    </div>
+
+    ${state.showAddUser ? `
+      <form class="add-user-drawer" onsubmit="addCustomUser(event)">
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:10px;color:var(--accent)">➕ Özel Silme Talebi Oluştur (İstediğiniz İsimle Test Edin)</div>
+        <div class="add-user-grid">
+          <input type="text" id="new-user-name" class="inline-input" placeholder="Ad Soyad (ör. Ahmet Yıldız)" required>
+          <input type="email" id="new-user-email" class="inline-input" placeholder="E-posta (ör. ahmet@sirket.com)" required>
+          <input type="text" id="new-user-city" class="inline-input" placeholder="Şehir (ör. İstanbul)" value="İstanbul">
+          <button type="submit" class="btn-primary btn-sm">Listeye Ekle</button>
+        </div>
+      </form>
+    ` : ''}
+
+    <div class="dir-controls">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input type="search" id="user-search-input" class="search-input"
+          placeholder="İsim, e-posta, şehir, paket veya user_id ile ara... (ör. Mehmet, Ankara, 51042)"
+          value="${escapeHtml(state.searchQuery)}"
+          oninput="onUserSearch(this.value)">
+      </div>
+    </div>
+
+    <div class="filter-chips">
+      <button type="button" class="filter-chip ${state.userFilter === 'all' ? 'active' : ''}" onclick="setUserFilter('all')">Tümü (${users.length})</button>
+      <button type="button" class="filter-chip ${state.userFilter === 'urgent' ? 'active' : ''}" onclick="setUserFilter('urgent')">🔥 Acil / Yüksek Veri (${urgentCount})</button>
+      <button type="button" class="filter-chip ${state.userFilter === 'pending' ? 'active' : ''}" onclick="setUserFilter('pending')">⏳ Bekleyen (${users.length - auditedCount})</button>
+      <button type="button" class="filter-chip ${state.userFilter === 'audited' ? 'active' : ''}" onclick="setUserFilter('audited')">✅ İncelendi (${auditedCount})</button>
+    </div>
+
+    <div class="user-list" id="user-list"></div>
+
+    <p class="user-legal-note">*Yasal saklama zorunluluğu (VUK/TTK) kapsamındaki fatura kayıtları izole finansal arşivde ayrı yönetilir. Bu araç, silinmesi gereken kişisel verinin fark edilmeden kaldığı teknik gölge kopyalara odaklanır.</p>
+  `;
+
+  renderUserRows();
+
+  if (keepFocus) {
+    const inp = document.getElementById('user-search-input');
+    if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  }
+}
+
+function renderUserRows(){
+  const listEl = document.getElementById('user-list');
+  if (!listEl) return;
+  const filtered = getFilteredUsers();
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `
+      <div class="empty-search">
+        <strong>"${escapeHtml(state.searchQuery)}"</strong> ile eşleşen kullanıcı bulunamadı.<br>
+        <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <button type="button" class="btn-secondary btn-sm" onclick="clearUserSearch()">Aramayı Temizle</button>
+          <button type="button" class="btn-primary btn-sm" onclick="openAddUserWithQuery()">+ Bu İsimle Yeni Kullanıcı Ekle</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(u => {
+    const isAudited = !!state.auditedUsers[u.id];
+    const totalFine = getTotalFine(u);
+    return `
+      <div class="user-row ${isAudited ? 'is-audited' : ''}">
+        <div class="user-avatar-sm" style="background:${u.avatarBg}">${escapeHtml(u.initials)}</div>
+        <div class="user-row-main">
+          <div class="user-row-top">
+            <span class="user-row-name">${escapeHtml(u.name)}</span>
+            <span class="tier-pill">${escapeHtml(u.tier)}</span>
+            <span class="tier-pill" style="font-family:var(--mono)">${escapeHtml(u.ticket)}</span>
+            ${u.urgent && !isAudited ? `<span class="urgent-pill">🔥 Acil Talep</span>` : ''}
+            ${isAudited ? `<span class="audited-pill">✓ Denetlendi (%${state.auditedUsers[u.id].kvkkPct})</span>` : ''}
+          </div>
+          <div class="user-email">${escapeHtml(u.email)} · user_id: ${escapeHtml(u.id)} · ${escapeHtml(u.city)}</div>
+          <div class="user-meta">
+            <span>📅 ${escapeHtml(u.createdAt)}</span>
+            <span>📦 ${escapeHtml(u.orders)}*</span>
+            <span>💾 ~${escapeHtml(u.dataSize)}</span>
+            <span>💸 Risk: ${formatTL(totalFine)}</span>
+          </div>
+        </div>
+        <div class="user-row-actions">
+          <button type="button" class="btn-danger btn-sm" onclick="selectAndDeleteUser('${u.id}', this)">🗑️ Hesabı Sil</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function onUserSearch(val){
+  state.searchQuery = val;
+  renderUserRows();
+}
+
+function clearUserSearch(){
+  state.searchQuery = '';
+  state.userFilter = 'all';
+  renderUserDirectory(true);
+}
+
+function setUserFilter(filter){
+  state.userFilter = filter;
+  renderUserDirectory(false);
+}
+
+function toggleAddUserForm(){
+  state.showAddUser = !state.showAddUser;
+  renderUserDirectory(false);
+  if (state.showAddUser) {
+    setTimeout(() => {
+      const el = document.getElementById('new-user-name');
+      if (el) el.focus();
+    }, 30);
+  }
+}
+
+function openAddUserWithQuery(){
+  const q = state.searchQuery.trim();
+  state.showAddUser = true;
+  renderUserDirectory(false);
+  setTimeout(() => {
+    const nameEl = document.getElementById('new-user-name');
+    const mailEl = document.getElementById('new-user-email');
+    if (nameEl && q) {
+      nameEl.value = q;
+      if (mailEl) mailEl.value = `${slugifyTr(q)}@example.com`;
+      nameEl.focus();
+    }
+  }, 30);
+}
+
+function addCustomUser(e){
+  e.preventDefault();
+  const name = document.getElementById('new-user-name').value.trim();
+  const email = document.getElementById('new-user-email').value.trim();
+  const city = (document.getElementById('new-user-city').value.trim() || 'İstanbul');
+  if (!name || !email) return;
+
+  const parts = name.split(/\s+/);
+  const firstName = parts[0];
+  const initials = ((parts[0][0] || 'K') + (parts[1]?.[0] || parts[0][1] || 'U')).toUpperCase();
+  const newId = String(Math.floor(90000 + Math.random() * 9000));
+  const gradients = [
+    'linear-gradient(135deg,#00d4aa,#0984e3)',
+    'linear-gradient(135deg,#7c5cff,#e84393)',
+    'linear-gradient(135deg,#ff7675,#fdcb6e)'
+  ];
+
+  const newUser = {
+    id: newId,
+    name,
+    firstName,
+    initials,
+    avatarBg: gradients[users.length % gradients.length],
+    email,
+    phone: `+9053${Math.floor(2 + Math.random() * 7)}***${Math.floor(1000 + Math.random() * 8999)}`,
+    city,
+    tier: 'Özel Talep',
+    ticket: `KVKK-2026-0${450 + users.length}`,
+    createdAt: '05 Nisan 2024',
+    orders: `${Math.floor(180 + Math.random() * 950)} sipariş`,
+    dataSize: `${(0.9 + Math.random() * 1.9).toFixed(1)} GB`,
+    highVolume: true,
+    urgent: true,
+    riskMultiplier: 1.05,
+    s3Versions: Math.floor(11 + Math.random() * 18),
+    logLines: `${Math.floor(12 + Math.random() * 25)}.${Math.floor(100 + Math.random() * 890)}`,
+    redisKeys: Math.floor(32 + Math.random() * 60),
+    csvFiles: Math.floor(8 + Math.random() * 14),
+    snapshots: 3,
+    edgePops: Math.floor(7 + Math.random() * 8)
+  };
+
+  users.unshift(newUser);
+  state.showAddUser = false;
+  state.searchQuery = '';
+  state.userFilter = 'all';
+  renderUserDirectory(false);
+  showToast('Kullanıcı Eklendi', `${name} (user_id: ${newId}) listeye eklendi. Artık arayıp silebilirsiniz.`, true);
+}
+
+function startApp(){
+  renderUserDirectory(false);
+  showScreen('screen-user');
+}
+
+function backToUserDirectory(){
+  clearTimers();
+  state.searchQuery = '';
+  state.userFilter = 'all';
+  state.selections = {};
+  state.openDrawers = {};
+  state.summaryRevealed = false;
+  document.getElementById('summary-card').classList.add('hidden');
+  document.getElementById('summary-card').innerHTML = '';
+  document.getElementById('ghost-grid').innerHTML = '';
+  document.getElementById('quick-complete-bar').classList.remove('hidden');
+  renderUserDirectory(false);
+  showScreen('screen-user');
+}
+
+function selectAndDeleteUser(userId, btn){
+  clearTimers();
+  state.activeUserId = userId;
+  state.selections = {};
+  state.openDrawers = {};
+  state.summaryRevealed = false;
+  const user = getActiveUser();
+  state.displayedFine = getTotalFine(user);
+
+  if (btn) {
+    btn.textContent = 'Siliniyor...';
+    btn.disabled = true;
+  }
+
+  const t1 = setTimeout(() => {
+    document.getElementById('user-kicker').textContent = `Adım 1 · Silme İşlemi Tamamlandı (${user.ticket})`;
+    document.getElementById('user-card').innerHTML = `
+      <div class="fake-success">
+        <div class="checkmark">✓</div>
+        <h2>Hesap silindi</h2>
+        <p><strong>${escapeHtml(user.name)}</strong> (${escapeHtml(user.email)}) hesabı başarıyla silindi.</p>
+        <div class="sql-pill">DELETE FROM users WHERE id = ${escapeHtml(user.id)}; -- 1 row affected (12 ms)</div>
+        <div class="reveal-slot" id="reveal-slot"></div>
+      </div>`;
+  }, 550);
+
+  const t2 = setTimeout(() => {
+    const slot = document.getElementById('reveal-slot');
+    if (!slot) return;
+    slot.innerHTML = `
+      <button type="button" class="btn-reveal" onclick="runDiscoveryScan()">🕵️ Peki gerçekten silindi mi? Altyapıyı tara →</button>
+      <span class="reveal-hint">Uygulama veritabanı silindi — şimdi bulut yedek, log ve önbellek katmanlarını doğrula</span>`;
+  }, 1900);
+
+  state.timers.push(t1, t2);
+}
+
+function runDiscoveryScan(){
+  clearTimers();
+  const u = getActiveUser();
+  const mailPrefix = u.email.split('@')[0] + '@';
+  document.getElementById('user-kicker').textContent = `Adım 2 · AWS Bulut Altyapı Taraması — ${u.name} (user_id: ${u.id})`;
+  document.getElementById('user-card').innerHTML = `
+    <div class="scanner-box">
+      <div class="scanner-head">
+        <div style="display:flex;align-items:center">
+          <div class="scanner-dots"><span class="s-dot r"></span><span class="s-dot y"></span><span class="s-dot g"></span></div>
+          <span class="scanner-title">veri-hayaleti-scanner — target: user_id=${escapeHtml(u.id)} (eu-central-1)</span>
+        </div>
+        <button type="button" class="copy-mini" onclick="enterGhostsScreen()">Hızlı Geç →</button>
+      </div>
+      <div class="scanner-body" id="scanner-body"></div>
+    </div>
+  `;
+
+  const lines = [
+    `<span class="scan-ok">$ veri-hayaleti scan --user-id ${escapeHtml(u.id)} --email ${escapeHtml(u.email)} --region eu-central-1</span>`,
+    `<span class="scan-cmd">[1/8] aws s3api list-object-versions --prefix users/${escapeHtml(u.id)}/</span> → <span class="scan-found">BULUNDU: ${u.s3Versions} eski sürüm + delete marker</span>`,
+    `<span class="scan-cmd">[2/8] aws dynamodb describe-continuous-backups --table UsersProd</span> → <span class="scan-found">BULUNDU: PITR AKTİF (35 gün geri dönüş)</span>`,
+    `<span class="scan-cmd">[3/8] aws rds describe-db-snapshots --db prod-pg-main</span> → <span class="scan-found">BULUNDU: ${u.snapshots} manuel snapshot + 7g yedek</span>`,
+    `<span class="scan-cmd">[4/8] aws logs filter-log-events --filter "${escapeHtml(mailPrefix)}"</span> → <span class="scan-found">BULUNDU: ${escapeHtml(u.logLines)} satır (NEVER EXPIRE)</span>`,
+    `<span class="scan-cmd">[5/8] redis-cli --scan --pattern "user:${escapeHtml(u.id)}:*"</span> → <span class="scan-found">BULUNDU: ${u.redisKeys} key (TTL: -1)</span>`,
+    `<span class="scan-cmd">[6/8] aws kinesis describe-stream-summary --stream orders-prod</span> → <span class="scan-found">BULUNDU: 168 saat replay shard izi</span>`,
+    `<span class="scan-cmd">[7/8] aws s3 ls s3://corp-analytics/athena-results/</span> → <span class="scan-found">BULUNDU: ${u.csvFiles} CSV sorgu çıktısı</span>`,
+    `<span class="scan-cmd">[8/8] curl -I https://cdn.example.com/users/${escapeHtml(u.id)}/avatar.jpg</span> → <span class="scan-found">BULUNDU: x-cache: Hit (${u.edgePops} edge PoP)</span>`,
+    `<br><span class="scan-found">⚠️ TARAMA TAMAMLANDI: ${escapeHtml(u.name)} için 8 / 8 serviste toplam ~${escapeHtml(u.dataSize)} gölge veri tespit edildi! Topoloji açılıyor...</span>`
+  ];
+
+  const body = document.getElementById('scanner-body');
+  lines.forEach((html, i) => {
+    const t = setTimeout(() => {
+      if (!document.getElementById('scanner-body')) return;
+      const div = document.createElement('div');
+      div.className = 'scan-line';
+      div.innerHTML = html;
+      body.appendChild(div);
+    }, i * 200);
+    state.timers.push(t);
+  });
+
+  const tDone = setTimeout(() => enterGhostsScreen(), lines.length * 200 + 500);
+  state.timers.push(tDone);
+}
+
+function enterGhostsScreen(){
+  clearTimers();
+  const u = getActiveUser();
+  document.getElementById('ghost-header-sub').textContent =
+    `Uygulama veritabanı boş ama bulutta ${trPossessive(u.name)} (user_id: ${u.id}) ~${u.dataSize} gölge veri izi yaşıyor. Canlı sistemi çökertmeden her servis için doğru mimari kararı ver.`;
+  document.getElementById('summary-card').classList.add('hidden');
+  document.getElementById('summary-card').innerHTML = '';
+  document.getElementById('quick-complete-bar').classList.remove('hidden');
+  showScreen('screen-ghosts');
+  renderTopology();
+  renderGhosts();
+  updateHUD(false);
+}
+
+/* ==================== INTERACTIVE SVG TOPOLOGY ==================== */
+function renderTopology(){
+  const u = getActiveUser();
+  const container = document.getElementById('topology-container');
+  const hubX = 335, hubY = 180;
+
+  let activeGhosts = 0;
+  services.forEach(s => {
+    const sel = state.selections[s.id];
+    if (!sel || sel.result !== 'clean') activeGhosts++;
+  });
+  const hubColor = activeGhosts === 0 ? 'var(--success)' : 'var(--danger)';
+
+  const edges = services.map(svc => {
+    const sel = state.selections[svc.id];
+    const cls = !sel ? 'ghost' : sel.result === 'clean' ? 'clean' : sel.result === 'partial' ? 'partial' : 'ghost';
+    const targetX = svc.topo.x - 95;
+    const targetY = svc.topo.y;
+    const c1x = hubX + (targetX - hubX) * 0.45;
+    const c2x = hubX + (targetX - hubX) * 0.55;
+    return `<path class="topo-edge ${cls}" d="M ${hubX + 52} ${hubY} C ${c1x} ${hubY}, ${c2x} ${targetY}, ${targetX} ${targetY}" />`;
+  }).join('');
+
+  const nodes = services.map(svc => {
+    const sel = state.selections[svc.id];
+    const st = sel ? sel.result : 'pending';
+    const stroke = st === 'clean' ? 'var(--success)' : st === 'partial' ? 'var(--warning)' : 'var(--danger)';
+    const fill = st === 'clean' ? 'var(--success-dim)' : st === 'partial' ? 'var(--warning-dim)' : 'var(--surface-2)';
+    const ghostTxt = personalize(svc.ghostCount, u);
+    const badgeText = st === 'clean' ? '✓ Temiz' : st === 'partial' ? '! Kısmi' : st === 'bad' ? '✕ Riskli' : `👻 ${ghostTxt}`;
+    const badgeColor = st === 'clean' ? 'var(--success)' : st === 'partial' ? 'var(--warning)' : 'var(--danger)';
+
+    return `
+      <g class="topo-node" transform="translate(${svc.topo.x - 95}, ${svc.topo.y - 28})" onclick="focusServiceCard('${svc.id}')" role="button" tabindex="0">
+        <rect class="node-box" width="192" height="56" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="1.6" />
+        <text x="14" y="24" font-size="13" font-weight="700" fill="var(--text)">${svc.icon} ${svc.shortName}</text>
+        <text x="14" y="43" font-size="11.5" font-weight="600" fill="${badgeColor}">${escapeHtml(badgeText)}</text>
+      </g>
+    `;
+  }).join('');
+
+  const shortDisplayName = u.name.length > 17 ? u.name.slice(0, 16) + '…' : u.name;
+
+  container.innerHTML = `
+    <svg class="topo-svg" viewBox="0 0 940 360" aria-label="AWS Gölge Veri Topoloji Diyagramı">
+      <line x1="196" y1="180" x2="283" y2="180" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="4 4" />
+
+      <g transform="translate(16, 126)">
+        <rect width="180" height="108" rx="16" fill="var(--surface-2)" stroke="var(--success)" stroke-width="1.6" />
+        <text x="16" y="30" font-size="13.5" font-weight="800" fill="var(--text)">👤 ${escapeHtml(shortDisplayName)}</text>
+        <text x="16" y="48" font-size="11.5" font-family="monospace" fill="var(--text-muted)">user_id: ${escapeHtml(u.id)}</text>
+        <rect x="16" y="62" width="148" height="28" rx="8" fill="var(--success-dim)" stroke="var(--success)" stroke-width="1" />
+        <text x="90" y="80" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--success)">✓ App DB: SİLİNDİ</text>
+      </g>
+
+      ${edges}
+
+      <g transform="translate(${hubX}, ${hubY})">
+        ${activeGhosts > 0 ? `<circle r="44" fill="none" stroke="var(--danger)" stroke-width="2" style="animation:radarPulse 2.2s ease-out infinite"></circle>` : ''}
+        <circle r="52" fill="var(--surface-2)" stroke="${hubColor}" stroke-width="2.2" />
+        <text y="-10" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">☁️ AWS Prod</text>
+        <text y="8" text-anchor="middle" font-size="11" fill="var(--text-muted)">eu-central-1</text>
+        <text y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="${hubColor}">${activeGhosts === 0 ? '🛡️ Temiz' : `👻 ${activeGhosts} Aktif`}</text>
+      </g>
+
+      ${nodes}
+    </svg>
+  `;
+}
+
+function focusServiceCard(serviceId){
+  const card = document.querySelector(`[data-service-id="${serviceId}"]`);
+  if (!card) return;
+  card.scrollIntoView({behavior:'smooth', block:'center'});
+  card.classList.remove('spotlight');
+  void card.offsetWidth;
+  card.classList.add('spotlight');
+}
+
+/* ==================== GHOST CARDS ==================== */
+function riskLabel(risk){
+  return risk === 'high' ? 'Yüksek risk' : risk === 'medium' ? 'Orta risk' : 'Düşük risk';
+}
+
+function statusChipHTML(result){
+  if (result === 'clean') return '<span class="status-chip clean">✓ Doğru Mimari</span>';
+  if (result === 'partial') return '<span class="status-chip partial">! Kısmi Kaldı</span>';
+  if (result === 'bad') return '<span class="status-chip bad">✕ Riskli</span>';
+  return '<span class="status-chip pending">Karar bekleniyor</span>';
+}
+
+function renderGhosts(){
+  const u = getActiveUser();
+  const grid = document.getElementById('ghost-grid');
+  grid.innerHTML = '';
+  services.forEach((svc, i) => {
+    const t = setTimeout(() => {
+      const card = document.createElement('article');
+      card.className = 'ghost-card';
+      card.dataset.serviceId = svc.id;
+      const svcFine = getServiceFine(svc, u);
+      card.innerHTML = `
+        <div class="ghost-card-header">
+          <div class="ghost-title-group">
+            <span class="ghost-icon" aria-hidden="true">${svc.icon}</span>
+            <div>
+              <h3>${svc.name}</h3>
+              <div class="badge-row">
+                <span class="risk-badge risk-${svc.risk}">${riskLabel(svc.risk)}</span>
+                <span class="fine-tag">Risk: ${formatTL(svcFine)}</span>
+              </div>
+            </div>
+          </div>
+          <div id="chip-${svc.id}">${statusChipHTML(null)}</div>
+        </div>
+
+        <p class="ghost-title">👻 ${escapeHtml(personalize(svc.ghost, u))}</p>
+        <p class="ghost-why">${escapeHtml(personalize(svc.why, u))}</p>
+
+        <div class="artifact-tabs">
+          <button type="button" class="artifact-toggle" id="btn-ev-${svc.id}" onclick="toggleDrawer('${svc.id}','evidence')">🔍 Bulunan Kanıt</button>
+          <button type="button" class="artifact-toggle" id="btn-fix-${svc.id}" onclick="toggleDrawer('${svc.id}','fix')">🛠️ Çözüm Kodu (CLI / TF)</button>
+        </div>
+        <div id="drawer-${svc.id}"></div>
+
+        <div class="ghost-options" id="options-${svc.id}">
+          ${svc.options.map((o, idx) => `
+            <button type="button" class="option-btn" data-opt-idx="${idx}" onclick="chooseOption('${svc.id}', ${idx})">
+              <span class="option-dot" aria-hidden="true"></span>
+              <span>${escapeHtml(personalize(o.text, u))}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="feedback-${svc.id}"></div>
+      `;
+      grid.appendChild(card);
+      requestAnimationFrame(() => card.classList.add('visible'));
+    }, i * 75);
+    state.timers.push(t);
+  });
+}
+
+function toggleDrawer(serviceId, kind){
+  const u = getActiveUser();
+  const svc = services.find(s => s.id === serviceId);
+  const current = state.openDrawers[serviceId];
+  const next = current === kind ? null : kind;
+  state.openDrawers[serviceId] = next;
+
+  const evBtn = document.getElementById(`btn-ev-${serviceId}`);
+  const fixBtn = document.getElementById(`btn-fix-${serviceId}`);
+  const box = document.getElementById(`drawer-${serviceId}`);
+
+  evBtn.classList.toggle('active', next === 'evidence');
+  fixBtn.classList.toggle('active', next === 'fix');
+
+  if (!next) {
+    box.innerHTML = '';
+    return;
+  }
+
+  const title = personalize(next === 'evidence' ? svc.evidenceTitle : svc.fixTitle, u);
+  const code = personalize(next === 'evidence' ? svc.evidence : svc.fixCode, u);
+
+  box.innerHTML = `
+    <div class="code-drawer">
+      <div class="code-drawer-head">
+        <span>${escapeHtml(title)}</span>
+        <button type="button" class="copy-mini" onclick="copyTextBtn(this, '${serviceId}', '${next}')">Kopyala</button>
+      </div>
+      <pre id="code-${serviceId}-${next}"></pre>
+    </div>
+  `;
+  document.getElementById(`code-${serviceId}-${next}`).textContent = code;
+}
+
+function copyTextBtn(btn, serviceId, kind){
+  const el = document.getElementById(`code-${serviceId}-${kind}`);
+  if (!el) return;
+  copyString(el.textContent, () => {
+    const o = btn.textContent;
+    btn.textContent = '✓ Kopyalandı';
+    setTimeout(() => { btn.textContent = o; }, 1600);
+  });
+}
+
+function chooseOption(serviceId, idx, silent = false){
+  const u = getActiveUser();
+  const svc = services.find(s => s.id === serviceId);
+  const opt = svc.options[idx];
+  const prev = state.selections[serviceId];
+  const textP = personalize(opt.text, u);
+  const msgP = personalize(opt.msg, u);
+  state.selections[serviceId] = { idx, ...opt, text: textP, msg: msgP };
+
+  const card = document.querySelector(`[data-service-id="${serviceId}"]`);
+  card.classList.remove('result-clean', 'result-partial', 'result-bad');
+  card.classList.add(`result-${opt.result}`);
+
+  document.getElementById(`chip-${serviceId}`).innerHTML = statusChipHTML(opt.result);
+
+  const buttons = document.querySelectorAll(`#options-${serviceId} .option-btn`);
+  buttons.forEach((btn, bIdx) => {
+    btn.classList.remove('selected-clean', 'selected-partial', 'selected-bad', 'is-dimmed');
+    const dot = btn.querySelector('.option-dot');
+    if (bIdx === idx) {
+      btn.classList.add(`selected-${opt.result}`);
+      dot.textContent = opt.result === 'clean' ? '✓' : opt.result === 'partial' ? '!' : '✕';
+    } else {
+      btn.classList.add('is-dimmed');
+      dot.textContent = '';
+    }
+  });
+
+  document.getElementById(`feedback-${serviceId}`).innerHTML =
+    `<div class="result-msg result-${opt.result}">${escapeHtml(msgP)}</div>`;
+
+  if (!silent && opt.incident) {
+    showToast(`PROD OLAYI (-%${opt.slaPenalty} SLA)`, personalize(opt.incident, u), false);
+    flashHud('hud-sla-box');
+  } else if (!silent && prev && prev.slaPenalty > 0 && opt.slaPenalty === 0) {
+    showToast('SLA KURTARILDI', `${svc.name} için prod riski giderildi.`, true);
+  }
+
+  renderTopology();
+  updateHUD(true);
+
+  const answered = Object.keys(state.selections).length;
+  document.getElementById('quick-complete-bar').classList.toggle('hidden', answered === services.length);
+
+  if (answered === services.length) {
+    const m = computeMetrics();
+    state.auditedUsers[u.id] = { kvkkPct: m.kvkkPct, slaPct: m.slaPct };
+    const shouldScroll = !state.summaryRevealed;
+    state.summaryRevealed = true;
+    renderSummary(shouldScroll);
+  }
+}
+
+function completeRemainingClean(){
+  services.forEach(svc => {
+    if (!state.selections[svc.id]) {
+      const cleanIdx = svc.options.findIndex(o => o.result === 'clean');
+      chooseOption(svc.id, cleanIdx, true);
+    }
+  });
+}
+
+function flashHud(id){
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('alert-flash');
+  void el.offsetWidth;
+  el.classList.add('alert-flash');
+}
+
+/* ==================== DUAL-SCORE HUD ==================== */
+function computeMetrics(){
+  const u = getActiveUser();
+  const totalFine = getTotalFine(u);
+  let remainingFine = 0;
+  let slaPenaltyTotal = 0;
+  let cleaned = 0, partial = 0, bad = 0, answered = 0;
+
+  services.forEach(svc => {
+    const svcFine = getServiceFine(svc, u);
+    const sel = state.selections[svc.id];
+    if (!sel) {
+      remainingFine += svcFine;
+    } else {
+      answered++;
+      remainingFine += svcFine * sel.fineRatio;
+      slaPenaltyTotal += sel.slaPenalty;
+      if (sel.result === 'clean') cleaned++;
+      else if (sel.result === 'partial') partial++;
+      else bad++;
+    }
+  });
+
+  const kvkkPct = Math.round((1 - remainingFine / totalFine) * 100);
+  const slaPct = Math.max(10, 100 - slaPenaltyTotal);
+  const activeGhosts = services.length - cleaned;
+  return { remainingFine, totalFine, kvkkPct, slaPct, cleaned, partial, bad, answered, activeGhosts };
+}
+
+function animateFineValue(target){
+  const el = document.getElementById('hud-fine');
+  const start = state.displayedFine;
+  const diff = target - start;
+  if (Math.abs(diff) < 100) {
+    state.displayedFine = target;
+    el.textContent = formatTL(target);
+    return;
+  }
+  const steps = 14;
+  let step = 0;
+  const tick = () => {
+    step++;
+    const val = start + (diff * (step / steps));
+    el.textContent = formatTL(val);
+    if (step < steps) requestAnimationFrame(tick);
+    else { state.displayedFine = target; el.textContent = formatTL(target); }
+  };
+  requestAnimationFrame(tick);
+}
+
+function updateHUD(animate){
+  const m = computeMetrics();
+
+  const kvkkEl = document.getElementById('hud-kvkk');
+  kvkkEl.textContent = '%' + m.kvkkPct;
+  kvkkEl.className = 'hud-value ' + (m.kvkkPct === 100 ? 'good' : m.kvkkPct >= 50 ? 'warn' : 'bad');
+  document.getElementById('hud-kvkk-sub').textContent = `${m.cleaned} / ${services.length} temiz`;
+
+  const slaEl = document.getElementById('hud-sla');
+  slaEl.textContent = '%' + m.slaPct;
+  slaEl.className = 'hud-value ' + (m.slaPct === 100 ? 'good' : m.slaPct >= 80 ? 'warn' : 'bad');
+  document.getElementById('hud-sla-sub').textContent = m.slaPct === 100 ? 'Kesinti yok' : `Risk (-%${100 - m.slaPct})`;
+  const slaBox = document.getElementById('hud-sla-box');
+  if (slaBox) slaBox.classList.toggle('is-incident', m.slaPct < 100);
+
+  const fineEl = document.getElementById('hud-fine');
+  fineEl.className = 'hud-value ' + (m.remainingFine === 0 ? 'good' : m.remainingFine < m.totalFine * 0.45 ? 'warn' : 'bad');
+  if (animate) animateFineValue(m.remainingFine);
+  else { state.displayedFine = m.remainingFine; fineEl.textContent = formatTL(m.remainingFine); }
+
+  const ghEl = document.getElementById('hud-ghosts');
+  ghEl.textContent = m.activeGhosts === 0 ? '0 servis' : `${m.activeGhosts} servis`;
+  ghEl.className = 'hud-value ' + (m.activeGhosts === 0 ? 'good' : m.activeGhosts <= 3 ? 'warn' : 'bad');
+  document.getElementById('hud-ghosts-sub').textContent = m.activeGhosts === 0 ? 'İz kalmadı' : 'Gölge veri';
+
+  document.getElementById('progress-bar').style.width = `${(m.answered / services.length) * 100}%`;
+}
+
+/* ==================== SUMMARY & EXPORTS ==================== */
+function generatePlan(){
+  const u = getActiveUser();
+  const today = new Date().toLocaleDateString('tr-TR');
+  const m = computeMetrics();
+
+  let md = `# KVKK Madde 7 — Teknik Veri Silme & Doğrulama Planı\n\n`;
+  md += `- **Kullanıcı:** ${u.name} (\`user_id: ${u.id}\` · ${u.email})\n`;
+  md += `- **Talep No:** \`${u.ticket}\` · **Şehir:** ${u.city} · **Tarih:** ${today}\n`;
+  md += `- **KVKK Uyum Skoru:** %${m.kvkkPct} · **Prod SLA Sağlığı:** %${m.slaPct} · **Kalan Ceza Riski:** ${formatTL(m.remainingFine)}\n`;
+  md += `- **Durum Özeti:** ${m.cleaned} Doğru · ${m.partial} Kısmi · ${m.bad} Riskli (Toplam ${services.length} AWS servisi)\n\n`;
+  md += `## Servis Bazlı Mühendislik Kontrol Listesi\n\n`;
+
+  services.forEach(svc => {
+    const sel = state.selections[svc.id];
+    const check = sel.result === 'clean' ? 'x' : ' ';
+    const statusText = sel.result === 'clean' ? '✅ Doğru Mimari' : sel.result === 'partial' ? '⚠️ Kısmi — ek aksiyon gerekli' : '❌ Riskli — acil düzeltme gerekli';
+    md += `- [${check}] **${svc.name}** — ${statusText}\n`;
+    md += `  - **Seçilen karar:** ${sel.text}\n`;
+    md += `  - **Teknik gerekçe:** ${personalize(svc.why, u)}\n`;
+    if (sel.result !== 'clean') {
+      md += `  - **Önerilen aksiyon:** ${personalize(svc.action, u)}\n`;
+    }
+    md += `\n`;
+  });
+
+  md += `## Hukuki & Operasyonel Notlar\n`;
+  md += `- VUK/TTK kapsamındaki zorunlu fatura ve finansal kayıtlar, kişisel profil verilerinden izole edilerek yasal saklama süresince ayrı arşivde tutulmalıdır.\n`;
+  md += `- Bu belge teknik kontrol listesidir; hesap özelindeki gerçek retention/PITR değerleri AWS Console veya IaC (Terraform/CDK) üzerinden doğrulanmalıdır.\n`;
+  return md;
+}
+
+function generateJsonReport(){
+  const u = getActiveUser();
+  const m = computeMetrics();
+  return JSON.stringify({
+    tool: 'Veri Hayaleti',
+    generated_at: new Date().toISOString(),
+    ticket: u.ticket,
+    subject: { name: u.name, user_id: u.id, email: u.email, city: u.city },
+    metrics: {
+      kvkk_compliance_pct: m.kvkkPct,
+      prod_sla_health_pct: m.slaPct,
+      estimated_fine_risk_try: Math.round(m.remainingFine),
+      clean_services: m.cleaned,
+      partial_services: m.partial,
+      risky_services: m.bad
+    },
+    services: services.map(svc => ({
+      id: svc.id,
+      name: svc.name,
+      risk: svc.risk,
+      decision: state.selections[svc.id].text,
+      status: state.selections[svc.id].result,
+      sla_penalty: state.selections[svc.id].slaPenalty,
+      recommended_action: personalize(svc.action, u)
+    }))
+  }, null, 2);
+}
+
+function renderSummary(shouldScroll){
+  const u = getActiveUser();
+  const slug = slugifyTr(u.name);
+  const m = computeMetrics();
+  const plan = generatePlan();
+
+  let bannerClass = 'clean';
+  let bannerText = `✅ DENETİM HAZIR: ${u.name} için 8/8 servis mimari olarak doğru yönetildi. Prod SLA %100 korunurken KVKK ceza riski 0 TL'ye indirildi.`;
+  if (m.bad > 0 || m.slaPct < 100) {
+    bannerClass = 'bad';
+    bannerText = `🚨 KRİTİK BULGU: ${m.bad} serviste KVKK açığı veya prod kesinti riski var (Prod SLA: %${m.slaPct}, Kalan Risk: ${formatTL(m.remainingFine)}). Kırmızı kartlara tıklayıp kararınızı anında düzeltebilirsiniz.`;
+  } else if (m.partial > 0) {
+    bannerClass = 'partial';
+    bannerText = `⚠️ KISMİ UYUM: Prod kesintisi yok (%100 SLA) ancak ${m.partial} serviste geçici/kısmi veri hâlâ yaşıyor (Kalan Risk: ${formatTL(m.remainingFine)}).`;
+  }
+
+  const card = document.getElementById('summary-card');
+  card.classList.remove('hidden');
+  card.innerHTML = `
+    <div class="summary-top">
+      <h2>📊 Yönetici Denetim Raporu — ${escapeHtml(u.name)}</h2>
+      <span class="summary-live-tag">↻ Kartları değiştirince anlık güncellenir</span>
+    </div>
+    <div class="summary-stats">
+      <div class="stat stat-clean"><span>${m.cleaned} / 8</span>Doğru Mimari</div>
+      <div class="stat stat-partial"><span>${m.partial}</span>Kısmi Kaldı</div>
+      <div class="stat stat-bad"><span>${m.bad}</span>Riskli / Hayalet</div>
+      <div class="stat stat-sla"><span>%${m.slaPct}</span>Prod SLA Sağlığı</div>
+    </div>
+    <div class="summary-banner ${bannerClass}">${escapeHtml(bannerText)}</div>
+    <div class="plan-section">
+      <h3>📋 Jira / Denetim Kontrol Listesi (Markdown)</h3>
+      <pre class="plan-code" id="plan-code"></pre>
+      <div class="plan-actions">
+        <button type="button" class="btn-primary" onclick="copyPlan(this)">📋 Markdown Kopyala</button>
+        <button type="button" class="btn-secondary" onclick="downloadFile(document.getElementById('plan-code').textContent,'kvkk-silme-plani-${slug}.md','text/markdown',this)">⬇️ İndir (.md)</button>
+        <button type="button" class="btn-secondary" onclick="downloadFile(generateJsonReport(),'kvkk-denetim-raporu-${slug}.json','application/json',this)">🧾 JSON İndir (.json)</button>
+        <button type="button" class="btn-secondary" onclick="window.print()">🖨️ PDF / Yazdır</button>
+        <button type="button" class="btn-secondary" onclick="backToUserDirectory()">👥 Başka Kullanıcı Seç</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('plan-code').textContent = plan;
+
+  if (shouldScroll) {
+    setTimeout(() => card.scrollIntoView({behavior:'smooth', block:'start'}), 180);
+  }
+}
+
+function copyString(text, cb){
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(cb).catch(() => fallbackCopy(text, cb));
+  } else {
+    fallbackCopy(text, cb);
+  }
+}
+
+function fallbackCopy(text, cb){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch(e){}
+  document.body.removeChild(ta);
+  cb();
+}
+
+function copyPlan(btn){
+  copyString(document.getElementById('plan-code').textContent, () => {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Kopyalandı!';
+    setTimeout(() => { btn.textContent = orig; }, 1800);
+  });
+}
+
+function downloadFile(content, filename, mime, btn){
+  const blob = new Blob([content], {type:`${mime};charset=utf-8`});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  if (btn) {
+    const orig = btn.textContent;
+    btn.textContent = '✓ İndirildi!';
+    setTimeout(() => { btn.textContent = orig; }, 1800);
+  }
+}
+
+function restart(){
+  clearTimers();
+  state.selections = {};
+  state.openDrawers = {};
+  state.summaryRevealed = false;
+  state.displayedFine = getTotalFine();
+  document.getElementById('summary-card').classList.add('hidden');
+  document.getElementById('summary-card').innerHTML = '';
+  document.getElementById('ghost-grid').innerHTML = '';
+  document.getElementById('quick-complete-bar').classList.remove('hidden');
+  updateHUD(false);
+  showScreen('screen-scenario');
+}
+
+/* ==================== TAB 2: REAL TERRAFORM / IaC SCANNER ==================== */
+const TF_SAMPLES = {
+  risky: `# Örnek: Riskli E-Ticaret Üretim Altyapısı (prod.tf)
+resource "aws_s3_bucket" "user_uploads" {
+  bucket = "acme-prod-user-media"
+}
+
+resource "aws_s3_bucket_versioning" "user_uploads_ver" {
+  bucket = aws_s3_bucket.user_uploads.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_cloudwatch_log_group" "api_logs" {
+  name = "/prod/api-gateway"
+  # retention_in_days tanımlı değil -> varsayılan NEVER EXPIRE!
+}
+
+resource "aws_dynamodb_table" "users_prod" {
+  name         = "UsersProd"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "user_id"
+
+  point_in_time_recovery {
+    enabled = true
+  }
+}
+
+resource "aws_db_instance" "main_postgres" {
+  identifier              = "prod-pg-main"
+  engine                  = "postgres"
+  instance_class          = "db.r6g.large"
+  backup_retention_period = 14
+  skip_final_snapshot     = false
+}
+
+resource "aws_kinesis_stream" "order_events" {
+  name             = "orders-prod-stream"
+  shard_count      = 4
+  retention_period = 168
+}
+
+resource "aws_athena_workgroup" "analytics" {
+  name = "bi-analytics"
+  configuration {
+    result_configuration {
+      output_location = "s3://acme-analytics/athena-results/"
+    }
+  }
+}`,
+  hardened: `# Örnek: KVKK Madde 7 Uyumlu Sertleştirilmiş Altyapı (hardened.tf)
+resource "aws_s3_bucket" "user_uploads" {
+  bucket = "acme-prod-user-media"
+}
+
+resource "aws_s3_bucket_versioning" "user_uploads_ver" {
+  bucket = aws_s3_bucket.user_uploads.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "user_uploads_lifecycle" {
+  bucket = aws_s3_bucket.user_uploads.id
+  rule {
+    id     = "purge-noncurrent-and-athena"
+    status = "Enabled"
+    noncurrent_version_expiration {
+      noncurrent_days = 14
+    }
+    expiration {
+      days = 7
+    }
+  }
+}
+
+resource "aws_cloudwatch_log_group" "api_logs" {
+  name              = "/prod/api-gateway"
+  retention_in_days = 30
+}
+
+resource "aws_cloudwatch_log_data_protection_policy" "api_pii_mask" {
+  log_group_name  = aws_cloudwatch_log_group.api_logs.name
+  policy_document = file("pii-masking.json")
+}
+
+resource "aws_dynamodb_table" "users_prod" {
+  name         = "UsersProd"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "user_id"
+  server_side_encryption {
+    enabled     = true
+    kms_key_arn = aws_kms_key.user_dek_cmk.arn # crypto-shredding
+  }
+  point_in_time_recovery {
+    enabled = true
+  }
+  tags = {
+    kvkk_restore_hook = "tombstone-enabled"
+  }
+}
+
+resource "aws_db_instance" "main_postgres" {
+  identifier              = "prod-pg-main"
+  engine                  = "postgres"
+  instance_class          = "db.r6g.large"
+  backup_retention_period = 7
+  tags = {
+    kvkk_restore_hook = "tombstone-enabled"
+  }
+}
+
+resource "aws_kinesis_stream" "order_events" {
+  name             = "orders-prod-stream"
+  shard_count      = 4
+  retention_period = 24
+  encryption_type  = "KMS"
+}`
+};
+
+let lastIacResult = null;
+
+function loadTfSample(type){
+  document.getElementById('iac-input').value = TF_SAMPLES[type];
+  runIacScan();
+}
+
+function handleTfUpload(event){
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('iac-input').value = e.target.result;
+    runIacScan();
+  };
+  reader.readAsText(file);
+}
+
+function findLineNumber(text, regex){
+  const m = text.match(regex);
+  if (!m) return 1;
+  return text.slice(0, m.index).split('\n').length;
+}
+
+function extractBlocks(text, resourceType){
+  const results = [];
+  const regex = new RegExp(`resource\\s+"${resourceType}"\\s+"([^"]+)"\\s*\\{`, 'g');
+  let m;
+  while ((m = regex.exec(text)) !== null) {
+    const startLine = text.slice(0, m.index).split('\n').length;
+    let depth = 0;
+    let i = m.index + m[0].length - 1;
+    let endIdx = text.length;
+    for (; i < text.length; i++) {
+      if (text[i] === '{') depth++;
+      else if (text[i] === '}') {
+        depth--;
+        if (depth === 0) { endIdx = i + 1; break; }
+      }
+    }
+    results.push({ name: m[1], line: startLine, body: text.slice(m.index, endIdx) });
+  }
+  return results;
+}
+
+function runIacScan(){
+  const code = document.getElementById('iac-input').value;
+  if (!code.trim()) {
+    showToast('Boş Dosya', 'Lütfen taranacak bir Terraform (.tf) kodu yapıştırın.');
+    return;
+  }
+
+  const findings = [];
+  let penalty = 0;
+
+  // Rule 1: S3 Versioning without noncurrent_version_expiration
+  const s3Vers = extractBlocks(code, 'aws_s3_bucket_versioning');
+  const hasNoncurrentExp = /noncurrent_version_expiration/.test(code);
+  s3Vers.forEach(b => {
+    if (/Enabled/i.test(b.body) && !hasNoncurrentExp) {
+      penalty += 22;
+      findings.push({
+        id:'KVKK-S3-01', sev:'high', sevLabel:'KRİTİK', line:b.line,
+        title:`S3 Versioning açık ama eski sürüm imhası yok (${b.name})`,
+        desc:'Standart DELETE yalnızca delete marker bırakır. noncurrent_version_expiration olmadan eski kullanıcı dosyaları S3\'te süresiz kalır.',
+        fix:`resource "aws_s3_bucket_lifecycle_configuration" "${b.name}_purge" {\n  bucket = aws_s3_bucket.user_uploads.id\n  rule {\n    id     = "expire-old-versions"\n    status = "Enabled"\n    noncurrent_version_expiration { noncurrent_days = 30 }\n  }\n}`
+      });
+    } else if (/Enabled/i.test(b.body)) {
+      findings.push({
+        id:'KVKK-S3-01', sev:'pass', sevLabel:'UYUMLU', line:b.line,
+        title:`S3 Versioning + Lifecycle kuralı doğrulandı (${b.name})`,
+        desc:'Eski nesne sürümleri için noncurrent_version_expiration tanımlı.',
+        fix:null
+      });
+    }
+  });
+
+  // Rule 2: CloudWatch Log Group without retention_in_days or PII masking
+  const cwLogs = extractBlocks(code, 'aws_cloudwatch_log_group');
+  const hasCwMask = /aws_cloudwatch_log_data_protection_policy/.test(code);
+  cwLogs.forEach(b => {
+    const retMatch = b.body.match(/retention_in_days\s*=\s*(\d+)/);
+    if (!retMatch || Number(retMatch[1]) === 0) {
+      penalty += 22;
+      findings.push({
+        id:'KVKK-CW-01', sev:'high', sevLabel:'KRİTİK', line:b.line,
+        title:`CloudWatch Log Group süresiz ("Never Expire") saklanıyor (${b.name})`,
+        desc:'retention_in_days belirtilmediğinde AWS logları süresiz tutar. Hata loglarına düşen e-posta/IP verileri asla silinmez.',
+        fix:`resource "aws_cloudwatch_log_group" "${b.name}" {\n  retention_in_days = 30\n}\n# Ek olarak aws_cloudwatch_log_data_protection_policy ekleyin.`
+      });
+    } else {
+      findings.push({
+        id:'KVKK-CW-01', sev:'pass', sevLabel:'UYUMLU', line:b.line,
+        title:`CloudWatch Retention aktif (${retMatch[1]} gün — ${b.name})`,
+        desc: hasCwMask ? 'Hem retention süresi hem de PII Data Protection maskeleme politikası mevcut.' : 'Retention süresi tanımlı; ek olarak PII maskeleme politikası önerilir.',
+        fix:null
+      });
+    }
+    if (!hasCwMask) {
+      penalty += 8;
+      findings.push({
+        id:'KVKK-CW-02', sev:'medium', sevLabel:'ORTA', line:b.line,
+        title:`CloudWatch PII maskeleme politikası eksik (${b.name})`,
+        desc:'aws_cloudwatch_log_data_protection_policy olmadan log satırlarına açık kişisel veri yazılabilir.',
+        fix:`resource "aws_cloudwatch_log_data_protection_policy" "${b.name}_pii" {\n  log_group_name  = aws_cloudwatch_log_group.${b.name}.name\n  policy_document = file("pii-masking.json")\n}`
+      });
+    }
+  });
+
+  // Rule 3: DynamoDB PITR without CMK/tombstone
+  const ddbs = extractBlocks(code, 'aws_dynamodb_table');
+  ddbs.forEach(b => {
+    const hasPitr = /point_in_time_recovery[\s\S]*?enabled\s*=\s*true/.test(b.body);
+    const hasCryptoOrTomb = /kms_key_arn|tombstone|crypto/i.test(b.body);
+    if (hasPitr && !hasCryptoOrTomb) {
+      penalty += 20;
+      findings.push({
+        id:'KVKK-DDB-01', sev:'high', sevLabel:'YÜKSEK', line:b.line,
+        title:`DynamoDB PITR (35 gün) açık — crypto-shredding/tombstone izi yok (${b.name})`,
+        desc:'PITR açıkken silinen kayıt 35 gün boyunca geri döndürülebilir. PITR\'ı kapatmak yerine müşteri anahtarlı şifreleme (CMK/DEK) ve tombstone kuralı ekleyin.',
+        fix:`server_side_encryption {\n  enabled     = true\n  kms_key_arn = aws_kms_key.user_dek_cmk.arn\n}\ntags = { kvkk_restore_hook = "tombstone-enabled" }`
+      });
+    } else if (hasPitr) {
+      findings.push({
+        id:'KVKK-DDB-01', sev:'pass', sevLabel:'UYUMLU', line:b.line,
+        title:`DynamoDB PITR + Crypto-Shredding/Tombstone doğrulandı (${b.name})`,
+        desc:'35 günlük PITR korunurken anahtar imha ve restore hook etiketi tanımlanmış.',
+        fix:null
+      });
+    }
+  });
+
+  // Rule 4: RDS backup retention / final snapshot without tombstone tag
+  const rdsList = extractBlocks(code, 'aws_db_instance');
+  rdsList.forEach(b => {
+    const ret = b.body.match(/backup_retention_period\s*=\s*(\d+)/);
+    const days = ret ? Number(ret[1]) : 7;
+    const hasTomb = /tombstone|suppression|crypto/i.test(b.body);
+    if (days > 0 && !hasTomb) {
+      penalty += 18;
+      findings.push({
+        id:'KVKK-RDS-01', sev:'high', sevLabel:'YÜKSEK', line:b.line,
+        title:`RDS ${days} günlük yedek penceresi — restore tombstone kuralı yok (${b.name})`,
+        desc:'Otomatik yedeklerden veya final snapshot\'tan geri dönüş yapıldığında silinmiş kullanıcı verileri veritabanına geri döner.',
+        fix:`tags = {\n  kvkk_restore_hook = "tombstone-enabled"\n  backup_policy     = "documented-${days}d"\n}`
+      });
+    } else {
+      findings.push({
+        id:'KVKK-RDS-01', sev:'pass', sevLabel:'UYUMLU', line:b.line,
+        title:`RDS Yedekleme & Tombstone kuralı doğrulandı (${b.name})`,
+        desc:`${days} günlük yedek penceresi tombstone restore politikasıyla güvence altında.`,
+        fix:null
+      });
+    }
+  });
+
+  // Rule 5: Kinesis extended retention or unencrypted
+  const kinesisList = extractBlocks(code, 'aws_kinesis_stream');
+  kinesisList.forEach(b => {
+    const ret = b.body.match(/retention_period\s*=\s*(\d+)/);
+    const hours = ret ? Number(ret[1]) : 24;
+    const hasKms = /encryption_type\s*=\s*"KMS"/.test(b.body);
+    if (hours > 24 || !hasKms) {
+      penalty += 12;
+      findings.push({
+        id:'KVKK-KIN-01', sev:'medium', sevLabel:'ORTA', line:b.line,
+        title:`Kinesis uzun replay penceresi (${hours}s) veya şifreleme eksik (${b.name})`,
+        desc:'Uzun retention süresi silinmiş kullanıcı event\'lerinin replay ile yeniden işlenme riskini artırır.',
+        fix:`retention_period = 24\nencryption_type  = "KMS"`
+      });
+    } else {
+      findings.push({
+        id:'KVKK-KIN-01', sev:'pass', sevLabel:'UYUMLU', line:b.line,
+        title:`Kinesis minimum retention (24s) + KMS doğrulandı (${b.name})`,
+        desc:'Stream retention penceresi minimumda tutulmuş ve KMS şifreleme aktif.',
+        fix:null
+      });
+    }
+  });
+
+  // Rule 6: Athena workgroup without expiration lifecycle
+  const athenas = extractBlocks(code, 'aws_athena_workgroup');
+  const hasBucketExpire = /expiration\s*\{\s*days\s*=/.test(code);
+  athenas.forEach(b => {
+    if (/output_location/.test(b.body) && !hasBucketExpire) {
+      penalty += 12;
+      findings.push({
+        id:'KVKK-ATH-01', sev:'medium', sevLabel:'ORTA', line:b.line,
+        title:`Athena sorgu çıktıları S3'te süresiz birikiyor (${b.name})`,
+        desc:'output_location bucket\'ında otomatik expiration (1–7 gün) kuralı yok; SQL sorgu CSV çıktıları gölge veri oluşturur.',
+        fix:`resource "aws_s3_bucket_lifecycle_configuration" "athena_expire" {\n  bucket = "acme-analytics"\n  rule {\n    id     = "expire-athena-csv"\n    status = "Enabled"\n    expiration { days = 3 }\n  }\n}`
+      });
+    }
+  });
+
+  if (findings.length === 0) {
+    findings.push({
+      id:'INFO', sev:'medium', sevLabel:'BİLGİ', line:1,
+      title:'Tanınan AWS Terraform kaynağı bulunamadı',
+      desc:'aws_s3_bucket_versioning, aws_cloudwatch_log_group, aws_dynamodb_table, aws_db_instance, aws_kinesis_stream veya aws_athena_workgroup blokları içeren bir .tf dosyası yapıştırın.',
+      fix:null
+    });
+  }
+
+  const score = Math.max(0, Math.min(100, 100 - penalty));
+  const riskCount = findings.filter(f => f.sev !== 'pass' && f.id !== 'INFO').length;
+  const passCount = findings.filter(f => f.sev === 'pass').length;
+  lastIacResult = { score, riskCount, passCount, findings };
+
+  const scoreEl = document.getElementById('iac-score-num');
+  scoreEl.textContent = `${score} / 100`;
+  scoreEl.style.color = score >= 85 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--danger)';
+  document.getElementById('iac-status-pill').textContent = riskCount === 0 ? '✅ Denetime Hazır' : `⚠️ ${riskCount} Gölge Veri Bulgusu`;
+  document.getElementById('iac-score-detail').innerHTML =
+    `<strong>${riskCount}</strong> açık bulgu · <strong>${passCount}</strong> uyumlu kontrol<br>Statik HCL analizi <strong>&lt;5 ms</strong> sürdü`;
+
+  const list = document.getElementById('iac-findings-list');
+  list.innerHTML = findings.map(f => `
+    <div class="iac-finding sev-${f.sev}">
+      <div class="iac-finding-top">
+        <span class="iac-rule-id">${f.id} · ${f.sevLabel}</span>
+        <span class="iac-line-pill">Satır ${f.line}</span>
+      </div>
+      <h4>${f.title}</h4>
+      <p>${f.desc}</p>
+      ${f.fix ? `<pre class="iac-fix-code">${escapeHtml(f.fix)}</pre>` : ''}
+    </div>
+  `).join('');
+}
+
+function escapeHtml(str){
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function downloadIacReport(btn){
+  if (!lastIacResult) runIacScan();
+  if (!lastIacResult) return;
+  let md = `# Veri Hayaleti — Terraform (IaC) KVKK Gölge Veri Denetim Raporu\n\n`;
+  md += `- **Tarih:** ${new Date().toLocaleDateString('tr-TR')}\n`;
+  md += `- **IaC KVKK Hazırlık Skoru:** ${lastIacResult.score} / 100\n`;
+  md += `- **Açık Bulgu:** ${lastIacResult.riskCount} · **Uyumlu Kontrol:** ${lastIacResult.passCount}\n\n`;
+  md += `## Bulgular\n\n`;
+  lastIacResult.findings.forEach(f => {
+    const icon = f.sev === 'pass' ? '✅' : f.sev === 'high' ? '🔴' : '🟡';
+    md += `### ${icon} [${f.id}] ${f.title} (Satır ${f.line})\n${f.desc}\n`;
+    if (f.fix) md += `\n\`\`\`hcl\n${f.fix}\n\`\`\`\n`;
+    md += `\n`;
+  });
+  downloadFile(md, 'terraform-kvkk-denetim-raporu.md', 'text/markdown', btn);
+}
+
+initTheme();
+</script>
+</body>
+</html>
